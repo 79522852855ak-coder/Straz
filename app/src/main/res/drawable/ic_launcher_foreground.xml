@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Огранённый страз на рубиновом фоне -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M54,30 L76,48 L54,80 L32,48 Z" />
+    <path android:fillColor="#FDE7EF" android:pathData="M32,48 L76,48 L54,80 Z" />
+    <path android:fillColor="#F8BBD0" android:pathData="M43,48 L65,48 L54,80 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M42,39 L54,30 L66,39 L54,48 Z" />
+</vector>

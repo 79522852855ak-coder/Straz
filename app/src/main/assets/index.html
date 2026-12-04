@@ -57,7 +57,7 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
  <main>
   <div id="stage"><canvas id="cv"></canvas>
    <div id="zoomi"><button id="zIn" aria-label="Приблизить"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zOut" aria-label="Отдалить"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zFit" aria-label="Вся схема"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-   <div id="hint"></div>
+   <div id="hint"></div><div id="vq"><button data-m="round">Кружки</button><button data-m="crystal">Кристаллы</button></div>
   </div>
 <style>
 #tools{display:flex;gap:4px;padding:6px 8px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto;align-items:center}
@@ -77,6 +77,7 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
    <button class="tl" data-t="swap"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Замена</button>
    <button class="tl" data-t="erase"><svg class="i" viewBox="0 0 24 24"><path d="m7 21-4-4L14 6l6 6-9 9z"/><path d="M7 21h14"/></svg>Ластик</button>
    <div class="sz" id="bsz" aria-label="Размер кисти"><button class="on" data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button></div>
+   <select id="bslot" aria-label="Каким размером рисует кисть" style="display:none"></select>
    <button id="cur" aria-label="Текущий цвет"><i id="curSw"></i><div><b id="curCode">—</b><span>цвет кисти</span></div></button>
   </div>
 <style>
@@ -107,8 +108,8 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 </style>
   <section id="panel">
-   <div class="tabs"><button class="tab on" data-p="pColors">Цвета</button><button class="tab" data-p="pCost">Стоимость</button><button class="tab" data-p="pView">Вид</button></div>
-   <div class="pv on" id="pColors"><div class="acts"><button class="btn sec" id="bAddCol">+ Цвет DMC</button><button class="btn gh" id="bClean">Убрать одиночные</button></div><div id="legend"></div></div>
+   <div class="tabs"><button class="tab on" data-p="pColors">Цвета</button><button class="tab" data-p="pCost">Стоимость</button><button class="tab" data-p="pStock">Склад</button><button class="tab" data-p="pView">Вид</button></div>
+   <div class="pv on" id="pColors"><div class="acts"><button class="btn sec" id="bAddCol">+ Цвет</button><button class="btn gh" id="bClean">Убрать одиночные</button></div><div id="legend"></div></div>
    <div class="pv" id="pCost">
     <div class="tot" id="tot"></div>
     <div class="fl">
@@ -120,11 +121,17 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
     <p class="note">Свою цену для отдельного цвета задайте во вкладке «Цвета»: нажмите на цвет.</p>
     <div id="costList"></div>
    </div>
+   <div class="pv" id="pStock"><div class="tot" id="stTot"></div><div class="acts"><button class="btn sec" id="bAddStock">+ Пакет на склад</button><button class="btn gh" id="bUseStock">Списать на эту схему</button></div><div id="stNeed"></div><div id="stList"></div></div>
    <div class="pv" id="pView">
     <h3>Отображение</h3>
-    <div class="seg" id="segMode"><button class="chip on" data-m="drill">Стразы</button><button class="chip" data-m="sym">Цвет + символ</button><button class="chip" data-m="print">Для печати</button></div>
+    <div class="seg" id="segMode"><button class="chip" data-m="round">Кружки</button><button class="chip" data-m="crystal">Кристаллы</button><button class="chip" data-m="sym">Цвет + символ</button><button class="chip" data-m="print">Для печати</button></div>
+    <h3>Ткань (фон)</h3>
+    <div class="seg" id="segBgV"></div>
+    <div class="acts"><button class="btn gh" id="bCutBg">Удалить фон</button><button class="btn gh" id="bFillBg">Заменить фон стразами…</button></div>
     <h3>Слои</h3>
-    <div class="seg"><button class="chip" id="tOrig">Оригинал поверх</button><button class="chip on" id="tGrid">Сетка 10×10</button></div>
+    <div class="seg"><button class="chip" id="tOrig">Оригинал поверх</button><button class="chip on" id="tGrid">Линии через 10</button></div>
+    <h3>Размеры страз</h3>
+    <div class="seg"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div>
     <p class="note" id="info"></p>
    </div>
   </section>
@@ -148,6 +155,23 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
 input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px;display:none}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;display:none;max-width:90vw}
+select{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;margin-top:4px}
+.slot{display:grid;grid-template-columns:26px minmax(0,1fr) auto 32px;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;cursor:pointer}
+.slot.on{border-color:var(--acc);background:var(--acc2)}
+.slot>span{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:12px;font-weight:800}
+.slot b{font-size:14px}.slot small{color:var(--mut);font-size:12px}
+.ib.sm{width:32px;height:32px;font-size:20px}
+.ed{border-left:3px solid var(--acc2);padding-left:10px;margin:6px 0 8px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px}.lbl{font-size:13px;color:var(--mut)}
+.seg.sm{margin:0;flex-wrap:nowrap}.seg.sm .chip{min-height:34px;padding:0 11px;font-size:13px}
+.bgs{width:38px;height:38px;border-radius:50%;border:2px solid var(--line)}.bgs.on{outline:3px solid var(--acc);outline-offset:2px}
+input[type=color]{width:44px;height:40px;border:0;background:none;padding:0}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:2px 0 12px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+#vq{position:absolute;left:10px;top:10px;display:flex;background:var(--card);border-radius:12px;box-shadow:0 1px 4px #0003;overflow:hidden}
+#vq button{height:36px;padding:0 12px;font-size:13px;font-weight:700;color:var(--mut)}#vq button.on{background:var(--acc);color:#fff}
+.sp{width:84px!important;padding:6px 8px!important;font-size:14px!important}
+#bslot{width:auto;margin:0;flex:none;height:44px;max-width:140px}
+.tab{font-size:14px}
 #expImg{max-width:100%;border-radius:8px;border:1px solid var(--line)}
 </style>
 <div class="sheet" id="shNew"><div class="sh">
@@ -157,9 +181,28 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
  <div class="seg" id="segSize"></div>
  <div class="fl"><label>Ширина<input type="number" id="iW" min="5" max="150" inputmode="numeric"></label><label>Высота<input type="number" id="iH" min="5" max="150" inputmode="numeric"></label></div>
  <button class="chip" id="bAspect" style="margin:-4px 0 12px">Высота по пропорциям фото</button>
- <h3>Стразы</h3>
- <div class="seg" id="segDrill"><button class="chip on" data-d="sq">Квадратные 2,5 мм</button><button class="chip" data-d="rd">Круглые 2,8 мм</button></div>
- <div class="rng"><span>Цветов, макс.</span><input type="range" id="iK" min="4" max="80"><output id="oK"></output></div>
+ <h3>Техника</h3>
+ <div class="seg" id="segMulti"><button class="chip" data-v="0">Одноразмерные</button><button class="chip" data-v="1">Разноразмерные</button></div>
+ <p class="note" id="mHint">Каждый размер ставится на свою яркость: на светлых местах — крупные стразы, на тёмных — мелкие (или наоборот). Нажмите на размер, чтобы изменить его.</p>
+ <div id="slotList"></div>
+ <button class="chip" id="bAddSlot" style="margin:0 0 10px">+ Добавить размер</button>
+ <div class="ed">
+  <h3>Стразы</h3><div class="seg" id="eKind"></div>
+  <div class="seg" id="eShape"></div>
+  <div class="hrow"><h3 style="margin:0">Размер</h3><div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div></div>
+  <div class="seg" id="eSS"></div>
+  <div class="fl"><label>Свой размер, мм<input type="number" id="eMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label><label id="lFrom">Ставить от яркости, %<input type="number" id="iFrom" min="0" max="100" step="1" inputmode="numeric"></label></div>
+ </div>
+ <label class="chk" id="lInv"><input type="checkbox" id="iInv"> Крупные стразы на тёмных местах</label>
+ <h3>Построение</h3>
+ <div class="seg" id="segLay"><button class="chip" data-l="grid">Сетка</button><button class="chip" data-l="hexh">Соты горизонтальные</button><button class="chip" data-l="hexv">Соты вертикальные</button><button class="chip" data-l="rand">Вразнобой</button></div>
+ <div class="fl"><label>Зазор между стразами, мм<input type="number" id="iGap" min="0" max="10" step="0.1" inputmode="decimal"></label><label>Палитра цветов<select id="iPal"><option value="dmc">DMC (алмазная мозаика)</option><option value="cr">Хрусталь (термо-стразы)</option></select></label></div>
+ <h3>Ткань и фон</h3>
+ <div class="seg" id="segBg"></div>
+ <div class="hrow"><span class="lbl">Удалить фон фото</span><div class="seg sm" id="segCut"><button class="chip" data-c="0">Нет</button><button class="chip" data-c="1">Слабо</button><button class="chip" data-c="2">Сильно</button></div></div>
+ <div class="rng"><span>Без страз на цвете ткани</span><input type="range" id="iSkip" min="0" max="40"><output id="oSkip"></output></div>
+ <h3>Картинка</h3>
+ <div class="rng"><span>Цветов, макс.</span><input type="range" id="iK" min="2" max="80"><output id="oK"></output></div>
  <div class="rng"><span>Яркость</span><input type="range" id="iBr" min="-50" max="50"><output id="oBr"></output></div>
  <div class="rng"><span>Контраст</span><input type="range" id="iCt" min="-50" max="50"><output id="oCt"></output></div>
  <div class="rng"><span>Насыщенность</span><input type="range" id="iSt" min="-50" max="50"><output id="oSt"></output></div>
@@ -179,6 +222,18 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <button class="btn gh" id="cDel">Убрать со схемы</button>
  </div>
  <div class="fl" style="margin-top:12px"><label>Своя цена за 1 страз, ₽<input type="number" id="cPrice" step="0.01" min="0" placeholder="общая" inputmode="decimal"></label></div>
+</div></div>
+
+<div class="sheet" id="shStock"><div class="sh">
+ <div class="shh"><h2 id="skTtl">Пакет страз</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <h3>Палитра</h3><div class="seg" id="skPal"><button class="chip" data-p="dmc">DMC</button><button class="chip" data-p="cr">Хрусталь</button></div>
+ <button class="btn gh" id="skCol" style="width:100%;justify-content:flex-start;margin-bottom:10px"><span class="sw" id="skSw"></span><span id="skColT">Выбрать цвет</span></button>
+ <h3>Вид</h3><div class="seg" id="skKind"></div><div class="seg" id="skShape"></div>
+ <div class="hrow"><h3 style="margin:0">Размер</h3><div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div></div>
+ <div class="seg" id="skSS"></div>
+ <div class="fl"><label>Размер, мм<input type="number" id="skMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label><label>Количество, шт<input type="number" id="skQty" min="1" step="1" inputmode="numeric"></label></div>
+ <div class="fl"><label>Заплатили за пакет, ₽<input type="number" id="skPaid" min="0" step="1" inputmode="decimal"></label><label>Дата покупки<input type="text" id="skDate"></label></div>
+ <div class="acts"><button class="btn" id="skSave">Сохранить</button><button class="btn gh" id="skDel">Удалить</button></div>
 </div></div>
 
 <div class="sheet" id="shPick"><div class="sh">
@@ -213,23 +268,74 @@ const txtOn=c=>(c.r*.299+c.g*.587+c.b*.114)>150?'#111':'#fff';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2200)};
 
+// ===== палитра «Хрусталь» (термо-стразы), приблизительные экранные цвета =====
+const CRAW="CRY:Crystal:236,240,246;CAB:Crystal AB:214,222,240;WOP:White Opal:240,238,228;SIL:Silver:192,195,200;GLD:Gold:212,175,55;JET:Jet:18,18,22;BLK:Black Diamond:78,78,88;HEM:Hematite:96,99,108;GRY:Grey:150,150,155;LSI:Light Siam:205,22,45;SIA:Siam:150,10,28;BUR:Burgundy:100,20,38;ROS:Rose:240,120,160;LRO:Light Rose:250,182,202;FUC:Fuchsia:212,30,122;HYA:Hyacinth:232,92,22;SUN:Sun:255,166,0;LTO:Light Topaz:242,188,64;TOP:Topaz:212,124,24;LCT:Light Colorado Topaz:192,132,72;SMT:Smoked Topaz:112,76,42;LPE:Light Peach:250,202,172;SLK:Silk:244,214,196;CIT:Citrine:250,202,42;JON:Jonquil:255,236,122;PER:Peridot:152,202,52;OLI:Olivine:132,142,62;EME:Emerald:0,142,82;ERI:Erinite:42,170,132;AQU:Aquamarine:142,202,232;LSA:Light Sapphire:122,162,222;SAP:Sapphire:22,62,172;CAP:Capri Blue:0,92,162;MON:Montana:52,62,112;TAN:Tanzanite:112,92,172;LAM:Light Amethyst:192,152,212;AME:Amethyst:122,52,142;PUR:Purple Velvet:72,32,72";
+const CR=CRAW.split(';').map(s=>{const[c,n,v]=s.split(':');const[r,g,b]=v.split(',').map(Number);return{code:c,name:n,r,g,b,L:lab(r,g,b)}});
+DMC.forEach(d=>d.name='DMC '+d.code);
+const PALS={dmc:DMC,cr:CR},PBY={dmc:DBY,cr:{}};CR.forEach(d=>PBY.cr[d.code]=d);
+
+// ===== размеры и формы страз =====
+const SS=[['SS3',1.4],['SS4',1.6],['SS5',1.8],['SS6',2],['SS7',2.2],['SS8',2.4],['SS9',2.6],['SS10',2.8],['SS12',3],['SS16',4],['SS20',4.8],['SS30',6.4],['SS34',7.1],['SS40',8.5],['SS48',11]];
+const KINDS={rd:'Круглые',sq:'Квадратные',sew:'Пришивные',fig:'Фигурные'};
+const SHAPES={circle:'Круг',drop:'Капля',tri:'Треугольник',heart:'Сердце',star:'Звезда',oval:'Овал',nav:'Маркиз',square:'Квадрат'};
+const KSIZES={sq:[2.5,3,4,5,6],sew:[5,6,8,10,12,14,18,20,25],fig:[3,4,5,6,8,10,12,14,18,20,25]};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let UNIT=ls.get('strazo.unit')||'ss';
+const num=v=>String(+(+v).toFixed(2)).replace('.',',');
+const ssOf=v=>{const e=SS.find(s=>Math.abs(s[1]-v)<.01);return e?e[0]:null};
+const sizeTxt=v=>{const s=ssOf(v);return UNIT==='ss'&&s?s:num(v)+' мм'};
+const slotShape=sl=>sl.kind==='rd'?'circle':sl.kind==='sq'?'square':(sl.shape||'circle');
+const slotTxt=sl=>(sl.kind==='sew'||sl.kind==='fig'?SHAPES[slotShape(sl)]+(sl.kind==='sew'?' пришивн.':' фигурн.'):KINDS[sl.kind])+' '+sizeTxt(sl.mm);
+const slotKey=sl=>slotShape(sl)+(sl.kind==='sew'?'s':'')+'|'+(+sl.mm).toFixed(2);
+const hex2=h=>{const n=parseInt(String(h).slice(1),16)||0;return{r:n>>16&255,g:n>>8&255,b:n&255}};
+const rgb=c=>`rgb(${c.r},${c.g},${c.b})`;
+const mix=(c,t,k)=>`rgb(${Math.round(c.r+(t-c.r)*k)},${Math.round(c.g+(t-c.g)*k)},${Math.round(c.b+(t-c.b)*k)})`;
+const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
+const b64d=s=>{const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b};
+
 // ===== состояние =====
 let P=null; // проект
-let S={w:30,h:40,drill:'sq',k:30,br:0,ct:0,st:0}; // параметры новой схемы
-let photo=null; // HTMLImageElement / canvas
-let tool='pan',bsize=1,brushCode=null,mode='drill',showOrig=false,showGrid=true,hl=-1;
+let S={w:30,h:40,k:30,br:0,ct:0,st:0,multi:false,slots:[{kind:'sq',mm:2.5}],mslots:[{kind:'rd',mm:2,from:0},{kind:'rd',mm:2.8,from:33},{kind:'rd',mm:4,from:67}],layout:'grid',gap:0,pal:'dmc',bg:'#2b292c',skip:0,cut:0,inv:false};
+let slotSel=0,photo=null;
+let tool='pan',bsize=1,bslot=-1,brushCode=null,mode='round',showOrig=false,showGrid=true,hl=-1;
 let undo=[],redo=[];
-let counts=[];
-const mm=()=>P&&P.drill==='rd'?2.8:2.5;
+let counts=[],cs=[]; // cs[цвет][размер]
+const curPal=()=>P&&P.pal==='cr'?'cr':'dmc';
+const byCode=(code,pal)=>PBY[pal||curPal()][code];
+const cname=(code,pal)=>{pal=pal||curPal();const d=PBY[pal][code];return pal==='cr'?(d?d.name:code):'DMC '+code};
+const lbl=c=>cname(c.code);
+const slotsOf=o=>o.multi?o.mslots:o.slots;
+
+// ===== геометрия раскладки (единица = шаг сетки) =====
+const HX=Math.sqrt(3)/2;
+function hash(i){let h=Math.imul(i+1,2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return(h>>>0)/4294967296}
+function pos(x,y,p=P){switch(p.layout){
+ case'hexh':return[x+.5+(y&1?.5:0),y*HX+.5];
+ case'hexv':return[x*HX+.5,y+.5+(x&1?.5:0)];
+ case'rand':{const i=y*p.cols+x;return[x+.5+(hash(i)-.5)*.42,y+.5+(hash(i+7777777)-.5)*.42]}
+ default:return[x+.5,y+.5]}}
+function ext(p=P){switch(p.layout){case'hexh':return[p.cols+.5,(p.rows-1)*HX+1];case'hexv':return[(p.cols-1)*HX+1,p.rows+.5];default:return[p.cols,p.rows]}}
+function dims(w,h,layout,pitch){const a=w*10/pitch,b=h*10/pitch;let c,r;
+ if(layout==='hexh'){c=Math.round(a-.5);r=Math.floor((b-1)/HX)+1}else if(layout==='hexv'){c=Math.floor((a-1)/HX)+1;r=Math.round(b-.5)}else{c=Math.round(a);r=Math.round(b)}
+ return[Math.max(2,c),Math.max(2,r)]}
+function cellAtW(wx,wy){let x,y;
+ if(P.layout==='hexh'){y=Math.round((wy-.5)/HX);x=Math.floor(wx-(y&1?.5:0))}else if(P.layout==='hexv'){x=Math.round((wx-.5)/HX);y=Math.floor(wy-(x&1?.5:0))}else{x=Math.floor(wx);y=Math.floor(wy)}
+ let best=null,bd=1e9;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=P.cols||Y>=P.rows)continue;const[px,py]=pos(X,Y),d=(px-wx)**2+(py-wy)**2;if(d<bd){bd=d;best=[X,Y]}}
+ return bd<.7?best:null}
+function nbrs(i){const W=P.cols,x=i%W,y=(i/W)|0,o=[];const add=(X,Y)=>{if(X>=0&&Y>=0&&X<W&&Y<P.rows)o.push(Y*W+X)};add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1);
+ if(P.layout==='hexh'){const s=y&1?1:-1;add(x+s,y-1);add(x+s,y+1)}else if(P.layout==='hexv'){const s=x&1?1:-1;add(x-1,y+s);add(x+1,y+s)}return o}
+function cmWH(){const[ew,eh]=ext();return[ew*P.pitch/10,eh*P.pitch/10]}
+function norm(p){if(!p.slots)p.slots=[{kind:p.drill==='rd'?'rd':'sq',mm:p.drill==='rd'?2.8:2.5}];p.layout=p.layout||'grid';p.gap=+p.gap||0;p.pal=p.pal||'dmc';p.bg=p.bg||'#2b292c';
+ if(!p.pitch)p.pitch=Math.max(...p.slots.map(s=>+s.mm))+p.gap;if(!p.sz||p.sz.length!==p.cells.length)p.sz=new Uint8Array(p.cells.length);p.multi=p.slots.length>1;return p}
 
 // ===== генерация схемы =====
-function srcCanvas(img,cols,rows){
- // обрезка по центру под пропорции холста и ступенчатое уменьшение
- const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,ta=cols/rows,ia=iw/ih;
+function srcCanvas(img,cols,rows,ta){
+ // обрезка по центру под пропорции изделия и ступенчатое уменьшение
+ const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,ia=iw/ih;
  let sw=iw,sh=ih,sx=0,sy=0;if(ia>ta){sw=ih*ta;sx=(iw-sw)/2}else{sh=iw/ta;sy=(ih-sh)/2}
- let c=document.createElement('canvas'),w=sw,h=sh;c.width=Math.round(w);c.height=Math.round(h);
+ let c=document.createElement('canvas'),w=sw,h=sh;c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));
  let x=c.getContext('2d');x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
- while(w/2>cols*1.5){w/=2;h/=2;const n=document.createElement('canvas');n.width=Math.max(1,Math.round(w));n.height=Math.max(1,Math.round(h));const nx=n.getContext('2d');nx.imageSmoothingQuality='high';nx.drawImage(c,0,0,n.width,n.height);c=n}
+ while(w/2>cols*1.5&&h/2>rows*1.5){w/=2;h/=2;const n=document.createElement('canvas');n.width=Math.max(1,Math.round(w));n.height=Math.max(1,Math.round(h));const nx=n.getContext('2d');nx.imageSmoothingQuality='high';nx.drawImage(c,0,0,n.width,n.height);c=n}
  const o=document.createElement('canvas');o.width=cols;o.height=rows;const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(c,0,0,cols,rows);return o;
 }
 function adjust(d,br,ct,st){
@@ -238,80 +344,126 @@ function adjust(d,br,ct,st){
 }
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 async function generate(img,opt,onp){
- const m=opt.drill==='rd'?2.8:2.5,cols=Math.max(4,Math.round(opt.w*10/m)),rows=Math.max(4,Math.round(opt.h*10/m));
- const sc=srcCanvas(img,cols,rows),id=sc.getContext('2d').getImageData(0,0,cols,rows),d=id.data;
- adjust(d,opt.br,opt.ct,opt.st);sc.getContext('2d').putImageData(id,0,0);
+ const slots=slotsOf(opt).map(s=>({...s})).sort((a,b)=>a.mm-b.mm),multi=!!opt.multi&&slots.length>1;
+ const gap=Math.max(0,+opt.gap||0),pitch=Math.max(...slots.map(s=>+s.mm))+gap;
+ const[cols,rows]=dims(opt.w,opt.h,opt.layout,pitch),[ew,eh]=ext({layout:opt.layout,cols,rows});
+ if(cols*rows>400000)throw new Error('слишком много страз — увеличьте размер страза или уменьшите изделие');
+ const sc=srcCanvas(img,cols,rows,ew/eh),xc=sc.getContext('2d'),id=xc.getImageData(0,0,cols,rows),d=id.data;
+ adjust(d,opt.br,opt.ct,opt.st);xc.putImageData(id,0,0);
  const n=cols*rows,L=new Float32Array(n*3);
  for(let i=0;i<n;i++){const v=lab(d[i*4],d[i*4+1],d[i*4+2]);L[i*3]=v[0];L[i*3+1]=v[1];L[i*3+2]=v[2]}
+ const empty=new Uint8Array(n);
+ // удаление фона фото: самый частый оттенок по краям, заливка от краёв
+ if(opt.cut>0){const tol=(opt.cut===1?12:22)**2,B=[];for(let x=0;x<cols;x++)B.push(x,(rows-1)*cols+x);for(let y=1;y<rows-1;y++)B.push(y*cols,y*cols+cols-1);
+  const bins={};let best=null;for(const i of B){const k=Math.round(L[i*3]/10)+','+Math.round(L[i*3+1]/10)+','+Math.round(L[i*3+2]/10);const b=bins[k]||(bins[k]=[0,0,0,0]);b[0]++;b[1]+=L[i*3];b[2]+=L[i*3+1];b[3]+=L[i*3+2];if(!best||b[0]>best[0])best=b}
+  const sd=[best[1]/best[0],best[2]/best[0],best[3]/best[0]],ok=i=>(L[i*3]-sd[0])**2+(L[i*3+1]-sd[1])**2+(L[i*3+2]-sd[2])**2<tol,st=[];
+  for(const i of B)if(!empty[i]&&ok(i)){empty[i]=1;st.push(i)}
+  while(st.length){const j=st.pop(),x=j%cols,y=(j/cols)|0;for(const k of[x>0?j-1:-1,x<cols-1?j+1:-1,y>0?j-cols:-1,y<rows-1?j+cols:-1])if(k>=0&&!empty[k]&&ok(k)){empty[k]=1;st.push(k)}}}
+ // не класть стразы на участки цвета ткани
+ if(opt.skip>0){const bc=hex2(opt.bg),bl=lab(bc.r,bc.g,bc.b),t=opt.skip**2;for(let i=0;i<n;i++)if(!empty[i]&&(L[i*3]-bl[0])**2+(L[i*3+1]-bl[1])**2+(L[i*3+2]-bl[2])**2<t)empty[i]=1}
+ // разноразмерные: размер по яркости
+ const sz=new Uint8Array(n);
+ if(multi){const fr=slots.map(s=>+s.from||0);for(let i=0;i<n;i++){if(empty[i])continue;let v=L[i*3];if(opt.inv)v=100-v;let k=-1;for(let j=0;j<fr.length;j++)if(v>=fr[j])k=j;if(k<0)empty[i]=1;else sz[i]=k}}
+ const live=[];for(let i=0;i<n;i++)if(!empty[i])live.push(i);
+ if(!live.length)throw new Error('на схеме не осталось страз — ослабьте удаление фона');
  onp(.2);await new Promise(r=>setTimeout(r));
  // k-means++ в пространстве Lab
- const R=rng(7),step=Math.max(1,Math.floor(n/20000)),idx=[];for(let i=0;i<n;i+=step)idx.push(i);
- const K=Math.min(opt.k,idx.length),C=[];const first=idx[Math.floor(R()*idx.length)];C.push([L[first*3],L[first*3+1],L[first*3+2]]);
+ const R=rng(7),step=Math.max(1,Math.floor(live.length/20000)),idx=[];for(let j=0;j<live.length;j+=step)idx.push(live[j]);
+ const K=Math.max(1,Math.min(opt.k,idx.length)),C=[];const first=idx[Math.floor(R()*idx.length)];C.push([L[first*3],L[first*3+1],L[first*3+2]]);
  const dist=new Float32Array(idx.length).fill(1e9);
- while(C.length<K){const c=C[C.length-1];let sum=0;for(let j=0;j<idx.length;j++){const i=idx[j]*3,dd=(L[i]-c[0])**2+(L[i+1]-c[1])**2+(L[i+2]-c[2])**2;if(dd<dist[j])dist[j]=dd;sum+=dist[j]}let t=R()*sum,j=0;for(;j<idx.length-1;j++){t-=dist[j];if(t<=0)break}const i=idx[j]*3;C.push([L[i],L[i+1],L[i+2]])}
- const as=new Uint16Array(idx.length);
- for(let it=0;it<10;it++){const acc=C.map(()=>[0,0,0,0]);for(let j=0;j<idx.length;j++){const i=idx[j]*3;let b=0,bd=1e18;for(let k=0;k<C.length;k++){const c=C[k],dd=(L[i]-c[0])**2+(L[i+1]-c[1])**2+(L[i+2]-c[2])**2;if(dd<bd){bd=dd;b=k}}as[j]=b;const a=acc[b];a[0]+=L[i];a[1]+=L[i+1];a[2]+=L[i+2];a[3]++}for(let k=0;k<C.length;k++)if(acc[k][3])C[k]=[acc[k][0]/acc[k][3],acc[k][1]/acc[k][3],acc[k][2]/acc[k][3]];onp(.2+.5*(it+1)/10);await new Promise(r=>setTimeout(r))}
- // центры → ближайшие свободные цвета DMC
- const chosen=[];const used=new Set();
- for(const c of C){const s=DMC.map(dm=>[d2(c,dm.L),dm]).sort((a,b)=>a[0]-b[0]);for(const[,dm]of s){if(!used.has(dm.code)){used.add(dm.code);chosen.push(dm);break}}}
+ while(C.length<K){const c=C[C.length-1];let sum=0;for(let j=0;j<idx.length;j++){const i=idx[j]*3,dd=(L[i]-c[0])**2+(L[i+1]-c[1])**2+(L[i+2]-c[2])**2;if(dd<dist[j])dist[j]=dd;sum+=dist[j]}if(!sum)break;let t=R()*sum,j=0;for(;j<idx.length-1;j++){t-=dist[j];if(t<=0)break}const i=idx[j]*3;C.push([L[i],L[i+1],L[i+2]])}
+ for(let it=0;it<10;it++){const acc=C.map(()=>[0,0,0,0]);for(let j=0;j<idx.length;j++){const i=idx[j]*3;let b=0,bd=1e18;for(let k=0;k<C.length;k++){const c=C[k],dd=(L[i]-c[0])**2+(L[i+1]-c[1])**2+(L[i+2]-c[2])**2;if(dd<bd){bd=dd;b=k}}const a=acc[b];a[0]+=L[i];a[1]+=L[i+1];a[2]+=L[i+2];a[3]++}for(let k=0;k<C.length;k++)if(acc[k][3])C[k]=[acc[k][0]/acc[k][3],acc[k][1]/acc[k][3],acc[k][2]/acc[k][3]];onp(.2+.5*(it+1)/10);await new Promise(r=>setTimeout(r))}
+ // центры → ближайшие свободные цвета палитры
+ const PL=PALS[opt.pal]||DMC,chosen=[],used=new Set();
+ for(const c of C){const s=PL.map(dm=>[d2(c,dm.L),dm]).sort((a,b)=>a[0]-b[0]);for(const[,dm]of s){if(!used.has(dm.code)){used.add(dm.code);chosen.push(dm);break}}}
  const cells=new Uint16Array(n);
- for(let i=0;i<n;i++){const p=[L[i*3],L[i*3+1],L[i*3+2]];let b=0,bd=1e18;for(let k=0;k<chosen.length;k++){const dd=d2(p,chosen[k].L);if(dd<bd){bd=dd;b=k}}cells[i]=b}
+ for(let i=0;i<n;i++){if(empty[i]){cells[i]=EMPTY;continue}const p=[L[i*3],L[i*3+1],L[i*3+2]];let b=0,bd=1e18;for(let k=0;k<chosen.length;k++){const dd=d2(p,chosen[k].L);if(dd<bd){bd=dd;b=k}}cells[i]=b}
  onp(.9);
- const proj={cols,rows,w:opt.w,h:opt.h,drill:opt.drill,cells,colors:chosen.map((c,i)=>({code:c.code,r:c.r,g:c.g,b:c.b,sym:SYM[i%SYM.length],price:null})),src:sc.toDataURL('image/png'),price:P?P.price:0.05,spare:P?P.spare:10,bag:P?P.bag:1000,extra:P?P.extra:0};
- return proj;
+ return{cols,rows,w:opt.w,h:opt.h,layout:opt.layout,pitch,gap,slots,multi,sz,pal:opt.pal,bg:opt.bg,cells,
+  colors:chosen.map((c,i)=>({code:c.code,r:c.r,g:c.g,b:c.b,sym:SYM[i%SYM.length],price:null})),src:sc.toDataURL('image/png'),
+  price:P?P.price:0.05,spare:P?P.spare:10,bag:P?P.bag:1000,extra:P?P.extra:0};
 }
 
 // ===== операции со схемой =====
-function recount(){counts=new Array(P.colors.length).fill(0);for(const c of P.cells)if(c!==EMPTY)counts[c]++}
+function recount(){const N=P.slots.length;counts=new Array(P.colors.length).fill(0);cs=P.colors.map(()=>new Array(N).fill(0));for(let i=0;i<P.cells.length;i++){const c=P.cells[i];if(c===EMPTY)continue;counts[c]++;cs[c][Math.min(P.sz[i],N-1)]++}}
 function compact(){recount();const map=new Array(P.colors.length),nc=[];P.colors.forEach((c,i)=>{if(counts[i]>0){map[i]=nc.length;nc.push(c)}});if(nc.length===P.colors.length)return;const hc=hl>=0?P.colors[hl]:null;for(let i=0;i<P.cells.length;i++)if(P.cells[i]!==EMPTY)P.cells[i]=map[P.cells[i]];P.colors=nc;hl=hc?nc.indexOf(hc):-1;recount()}
-function snap(){return{cells:P.cells.slice(),colors:JSON.stringify(P.colors)}}
+function snap(){return{cells:P.cells.slice(),sz:P.sz.slice(),colors:JSON.stringify(P.colors)}}
 function pushUndo(){undo.push(snap());if(undo.length>40)undo.shift();redo=[]}
-function restore(s){P.cells=s.cells;P.colors=JSON.parse(s.colors);hl=-1;changed()}
-function colorIdx(code){let i=P.colors.findIndex(c=>c.code===code);if(i<0){const d=DBY[code];const us=new Set(P.colors.map(c=>c.sym));P.colors.push({code,r:d.r,g:d.g,b:d.b,sym:SYM.find(s=>!us.has(s))||'?',price:null});i=P.colors.length-1}return i}
-function paint(cx,cy){const v=tool==='erase'?EMPTY:colorIdx(brushCode),o=Math.floor((bsize-1)/2);for(let y=cy-o;y<cy-o+bsize;y++)for(let x=cx-o;x<cx-o+bsize;x++)if(x>=0&&y>=0&&x<P.cols&&y<P.rows)P.cells[y*P.cols+x]=v;dirty=true}
-function flood(cx,cy){const t=P.cells[cy*P.cols+cx],v=colorIdx(brushCode);if(t===v)return;const st=[cy*P.cols+cx];while(st.length){const i=st.pop();if(P.cells[i]!==t)continue;P.cells[i]=v;const x=i%P.cols,y=(i/P.cols)|0;if(x>0)st.push(i-1);if(x<P.cols-1)st.push(i+1);if(y>0)st.push(i-P.cols);if(y<P.rows-1)st.push(i+P.cols)}}
+function restore(s){if(s.cells.length!==P.cells.length){toast('Эту операцию отменить нельзя');return}P.cells=s.cells;P.sz=s.sz;P.colors=JSON.parse(s.colors);hl=-1;changed()}
+function colorIdx(code){let i=P.colors.findIndex(c=>c.code===code);if(i<0){const d=byCode(code);const us=new Set(P.colors.map(c=>c.sym));P.colors.push({code,r:d.r,g:d.g,b:d.b,sym:SYM.find(s=>!us.has(s))||'?',price:null});i=P.colors.length-1}return i}
+function paint(cx,cy){const v=tool==='erase'?EMPTY:colorIdx(brushCode),o=Math.floor((bsize-1)/2);for(let y=cy-o;y<cy-o+bsize;y++)for(let x=cx-o;x<cx-o+bsize;x++)if(x>=0&&y>=0&&x<P.cols&&y<P.rows){const i=y*P.cols+x;P.cells[i]=v;if(bslot>=0&&v!==EMPTY)P.sz[i]=bslot}dirty=true}
+function flood(cx,cy){const s0=cy*P.cols+cx,t=P.cells[s0],v=colorIdx(brushCode);if(t===v&&bslot<0)return;const seen=new Uint8Array(P.cells.length),st=[s0];seen[s0]=1;while(st.length){const i=st.pop();P.cells[i]=v;if(bslot>=0)P.sz[i]=bslot;for(const k of nbrs(i))if(!seen[k]&&P.cells[k]===t){seen[k]=1;st.push(k)}}}
 function cleanup(){const c=P.cells.slice(),W=P.cols,H=P.rows;let n=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,v=c[i];if(v===EMPTY)continue;const nb={};let same=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const u=c[Y*W+X];if(u===v){same=true;break}nb[u]=(nb[u]||0)+1}if(!same){let b=v,bn=0;for(const k in nb)if(nb[k]>bn&&+k!==EMPTY){bn=nb[k];b=+k}if(b!==v){P.cells[i]=b;n++}}}return n}
 function mergeInto(a,b){for(let i=0;i<P.cells.length;i++)if(P.cells[i]===a)P.cells[i]=b}
-function replaceColor(i,code){const j=P.colors.findIndex(c=>c.code===code);if(j>=0&&j!==i){mergeInto(i,j)}else{const d=DBY[code],c=P.colors[i];c.code=code;c.r=d.r;c.g=d.g;c.b=d.b}}
+function replaceColor(i,code){const j=P.colors.findIndex(c=>c.code===code);if(j>=0&&j!==i){mergeInto(i,j)}else{const d=byCode(code),c=P.colors[i];c.code=code;c.r=d.r;c.g=d.g;c.b=d.b}}
+function fillEmpty(code){const v=colorIdx(code);let n=0;for(let i=0;i<P.cells.length;i++)if(P.cells[i]===EMPTY){P.cells[i]=v;n++}return n}
+function cutBg(){const W=P.cols,H=P.rows,B=[];for(let x=0;x<W;x++)B.push(x,(H-1)*W+x);for(let y=1;y<H-1;y++)B.push(y*W,y*W+W-1);
+ const f={};for(const i of B){const v=P.cells[i];if(v!==EMPTY)f[v]=(f[v]||0)+1}let t=-1,tn=0;for(const k in f)if(f[k]>tn){tn=f[k];t=+k}if(t<0)return 0;
+ let n=0;const st=B.filter(i=>P.cells[i]===t);st.forEach(i=>P.cells[i]=EMPTY);n=st.length;while(st.length){const i=st.pop();for(const k of nbrs(i))if(P.cells[k]===t){P.cells[k]=EMPTY;n++;st.push(k)}}return n}
 
 // ===== отрисовка =====
 const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');
 let V={s:4,x:0,y:0},dpr=1,bmp=null,srcImg=null,dirty=true;
 function resize(){dpr=window.devicePixelRatio||1;cv.width=stage.clientWidth*dpr;cv.height=stage.clientHeight*dpr;draw()}
 new ResizeObserver(resize).observe(stage);
-function fit(){if(!P)return;const W=stage.clientWidth,H=stage.clientHeight;V.s=Math.min(W/P.cols,H/P.rows)*.94;V.x=(W-P.cols*V.s)/2;V.y=(H-P.rows*V.s)/2;draw()}
-function buildBmp(){const c=document.createElement('canvas');c.width=P.cols;c.height=P.rows;const x=c.getContext('2d'),im=x.createImageData(P.cols,P.rows),d=im.data;for(let i=0;i<P.cells.length;i++){const v=P.cells[i];let r=235,g=235,b=235;if(v!==EMPTY){const c=P.colors[v];r=c.r;g=c.g;b=c.b;if(hl>=0&&v!==hl){r=r*.2+204;g=g*.2+204;b=b*.2+204}}d[i*4]=r;d[i*4+1]=g;d[i*4+2]=b;d[i*4+3]=255}x.putImageData(im,0,0);bmp=c;dirty=false}
+function fit(){if(!P)return;const W=stage.clientWidth,H=stage.clientHeight,[ew,eh]=ext();V.s=Math.min(W/ew,H/eh)*.94;V.x=(W-ew*V.s)/2;V.y=(H-eh*V.s)/2;draw()}
+function buildBmp(md){const light=md==='sym'||md==='print',bg=hex2(P.bg),c=document.createElement('canvas');c.width=P.cols;c.height=P.rows;const x=c.getContext('2d'),im=x.createImageData(P.cols,P.rows),d=im.data;
+ for(let i=0;i<P.cells.length;i++){const v=P.cells[i];let r=light?235:bg.r,g=light?235:bg.g,b=light?235:bg.b;if(v!==EMPTY){const c=P.colors[v];r=c.r;g=c.g;b=c.b;if(hl>=0&&v!==hl){r=r*.2+204;g=g*.2+204;b=b*.2+204}}d[i*4]=r;d[i*4+1]=g;d[i*4+2]=b;d[i*4+3]=255}x.putImageData(im,0,0);bmp=c;dirty=false}
+function shapePath(x,sh,X,Y,r){x.beginPath();switch(sh){
+ case'square':if(x.roundRect)x.roundRect(X-r,Y-r,2*r,2*r,r*.22);else x.rect(X-r,Y-r,2*r,2*r);break;
+ case'oval':x.ellipse(X,Y,r*.72,r,0,0,6.2832);break;
+ case'nav':x.moveTo(X,Y-r);x.quadraticCurveTo(X+r*.95,Y,X,Y+r);x.quadraticCurveTo(X-r*.95,Y,X,Y-r);break;
+ case'drop':x.moveTo(X,Y-r);x.quadraticCurveTo(X+r*.68,Y-r*.15,X+r*.64,Y+r*.36);x.arc(X,Y+r*.36,r*.64,0,Math.PI);x.quadraticCurveTo(X-r*.68,Y-r*.15,X,Y-r);break;
+ case'tri':x.moveTo(X,Y-r);x.lineTo(X+r*.95,Y+r*.72);x.lineTo(X-r*.95,Y+r*.72);x.closePath();break;
+ case'heart':x.moveTo(X,Y+r*.9);x.bezierCurveTo(X-r*1.35,Y-r*.05,X-r*.6,Y-r*1.1,X,Y-r*.38);x.bezierCurveTo(X+r*.6,Y-r*1.1,X+r*1.35,Y-r*.05,X,Y+r*.9);break;
+ case'star':for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;k?x.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr):x.moveTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr)}x.closePath();break;
+ default:x.arc(X,Y,r,0,6.2832)}}
+function drawStone(x,sl,c,X,Y,R,md,rot){const sh=slotShape(sl);
+ if(rot){x.save();x.translate(X,Y);x.rotate(rot);X=0;Y=0}
+ shapePath(x,sh,X,Y,R);
+ if(md==='crystal'&&R>=3){const g=x.createRadialGradient(X-R*.3,Y-R*.35,R*.1,X,Y,R);g.addColorStop(0,mix(c,255,.7));g.addColorStop(.45,rgb(c));g.addColorStop(1,mix(c,0,.5));x.fillStyle=g;x.fill();
+  if(R>=6){x.save();x.clip();x.strokeStyle='rgba(255,255,255,.38)';x.lineWidth=Math.max(.6,R*.06);x.beginPath();const ir=R*.5;
+   for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8,ix=X+Math.cos(a)*ir,iy=Y+Math.sin(a)*ir;k?x.lineTo(ix,iy):x.moveTo(ix,iy)}x.closePath();
+   for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8;x.moveTo(X+Math.cos(a)*ir,Y+Math.sin(a)*ir);x.lineTo(X+Math.cos(a)*R*1.3,Y+Math.sin(a)*R*1.3)}x.stroke();x.restore()}
+  if(R>=4){const sx=X-R*.32,sy=Y-R*.36,q=R*.24;x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.moveTo(sx,sy-q);x.lineTo(sx+q*.22,sy-q*.22);x.lineTo(sx+q,sy);x.lineTo(sx+q*.22,sy+q*.22);x.lineTo(sx,sy+q);x.lineTo(sx-q*.22,sy+q*.22);x.lineTo(sx-q,sy);x.lineTo(sx-q*.22,sy-q*.22);x.closePath();x.fill()}}
+ else{x.fillStyle=rgb(c);x.fill();if(R>=5){x.fillStyle='rgba(255,255,255,.3)';x.beginPath();x.ellipse(X-R*.3,Y-R*.35,R*.28,R*.17,-.6,0,6.2832);x.fill()}}
+ if(sl.kind==='sew'&&R>=4){x.strokeStyle='rgba(205,205,210,.95)';x.lineWidth=Math.max(.8,R*.1);shapePath(x,sh,X,Y,R*.96);x.stroke();x.fillStyle='rgba(0,0,0,.55)';const hr=Math.max(.8,R*.1);for(const dx of[-.5,.5]){x.beginPath();x.arc(X+dx*R,Y,hr,0,6.2832);x.fill()}}
+ if(rot)x.restore()}
+function visRange(ox,oy,s,vw,vh){let a=-ox/s,b=(vw-ox)/s,c=-oy/s,d=(vh-oy)/s;if(P.layout==='hexh'){c/=HX;d/=HX}else if(P.layout==='hexv'){a/=HX;b/=HX}
+ return[Math.max(0,Math.floor(a)-2),Math.max(0,Math.floor(c)-2),Math.min(P.cols,Math.ceil(b)+2),Math.min(P.rows,Math.ceil(d)+2)]}
+function drawScene(x,s,ox,oy,vw,vh,md,exp){
+ const[ew,eh]=ext(),light=md==='sym'||md==='print',grid=P.layout==='grid'&&!P.multi;
+ x.fillStyle=light?'#fff':P.bg;x.fillRect(ox,oy,ew*s,eh*s);
+ const[x0,y0,x1,y1]=visRange(ox,oy,s,vw,vh),vis=Math.max(0,x1-x0)*Math.max(0,y1-y0);
+ if(!exp&&P.layout==='grid'&&!P.multi&&(s<4||vis>90000)){if(dirty||!bmp)buildBmp(md);x.imageSmoothingEnabled=false;x.drawImage(bmp,ox,oy,ew*s,eh*s);return}
+ const tiny=s<3.5,cr=md==='crystal'&&(exp||vis<9000),shrink=P.gap>0||P.layout!=='grid'||P.multi?1:.94;
+ x.textAlign='center';x.textBaseline='middle';x.font=`700 ${Math.max(6,Math.floor(s*.58))}px Manrope,sans-serif`;
+ for(let y=y0;y<y1;y++)for(let X=x0;X<x1;X++){const i=y*P.cols+X,v=P.cells[i];
+  if(v===EMPTY){if(light&&grid){x.fillStyle=(X+y)%2?'#ececec':'#f6f6f6';x.fillRect(ox+X*s,oy+y*s,s,s)}continue}
+  const[px,py]=pos(X,y),cx0=ox+px*s,cy0=oy+py*s,c=P.colors[v],sl=P.slots[P.sz[i]]||P.slots[0],R=sl.mm/P.pitch*s/2;
+  x.globalAlpha=hl>=0&&v!==hl?.18:1;
+  if(tiny){x.fillStyle=rgb(c);const r=Math.max(R,.5);x.fillRect(cx0-r,cy0-r,2*r,2*r)}
+  else if(md==='sym'){x.fillStyle=rgb(c);if(grid)x.fillRect(ox+X*s,oy+y*s,s,s);else{shapePath(x,slotShape(sl),cx0,cy0,R);x.fill()}if(s>=10&&R*2>=s*.55){x.fillStyle=txtOn(c);x.fillText(c.sym,cx0,cy0+1)}}
+  else if(md==='print'){if(!grid){x.strokeStyle='#aaa';x.lineWidth=1;shapePath(x,slotShape(sl),cx0,cy0,R);x.stroke()}if(s>=8){x.fillStyle='#111';x.fillText(c.sym,cx0,cy0+1)}}
+  else{const rot=P.layout==='rand'&&slotShape(sl)!=='circle'?(hash(i+99)-.5)*1.4:0;drawStone(x,sl,c,cx0,cy0,R*shrink,cr?'crystal':'round',rot)}}
+ x.globalAlpha=1;
+ if(light&&grid&&!tiny){x.strokeStyle='rgba(0,0,0,.15)';x.lineWidth=1;x.beginPath();for(let X=x0;X<=x1;X++){x.moveTo(ox+X*s,oy+y0*s);x.lineTo(ox+X*s,oy+y1*s)}for(let y=y0;y<=y1;y++){x.moveTo(ox+x0*s,oy+y*s);x.lineTo(ox+x1*s,oy+y*s)}x.stroke()}
+}
+function totalStones(){let t=0;counts.forEach(n=>t+=n);return t}
 function draw(){
  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);if(!P)return;cx.setTransform(dpr,0,0,dpr,0,0);
- if(dirty||!bmp)buildBmp();
- const s=V.s,W=stage.clientWidth,H=stage.clientHeight;
- const x0=Math.max(0,Math.floor(-V.x/s)),y0=Math.max(0,Math.floor(-V.y/s)),x1=Math.min(P.cols,Math.ceil((W-V.x)/s)),y1=Math.min(P.rows,Math.ceil((H-V.y)/s));
- cx.fillStyle=mode==='print'?'#fff':mode==='drill'?'#2b292c':'#fff';
- cx.fillRect(V.x,V.y,P.cols*s,P.rows*s);
- if(s<7||(x1-x0)*(y1-y0)>60000){cx.imageSmoothingEnabled=false;cx.drawImage(bmp,V.x,V.y,P.cols*s,P.rows*s)}
- else{
-  const rd=P.drill==='rd';cx.textAlign='center';cx.textBaseline='middle';cx.font=`700 ${Math.floor(s*.62)}px Manrope,sans-serif`;
-  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=P.cells[y*P.cols+x],px=V.x+x*s,py=V.y+y*s;
-   if(v===EMPTY){cx.fillStyle=(x+y)%2?'#e4e4e4':'#f2f2f2';cx.fillRect(px,py,s,s);continue}
-   const c=P.colors[v],fade=hl>=0&&v!==hl;
-   if(mode==='print'){cx.fillStyle=fade?'#ccc':'#111';cx.fillText(c.sym,px+s/2,py+s/2+1);continue}
-   cx.globalAlpha=fade?.18:1;cx.fillStyle=`rgb(${c.r},${c.g},${c.b})`;
-   if(mode==='drill'){const g=s*.07;cx.beginPath();if(rd)cx.arc(px+s/2,py+s/2,s/2-g,0,7);else cx.roundRect(px+g,py+g,s-2*g,s-2*g,s*.12);cx.fill();
-    if(s>10){cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.moveTo(px+s*.25,py+s*.25);cx.lineTo(px+s*.5,py+s*.18);cx.lineTo(px+s*.42,py+s*.45);cx.closePath();cx.fill();cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.moveTo(px+s*.78,py+s*.78);cx.lineTo(px+s*.5,py+s*.82);cx.lineTo(px+s*.58,py+s*.55);cx.closePath();cx.fill()}}
-   else{cx.fillRect(px,py,s,s);if(s>=11){cx.fillStyle=txtOn(c);cx.fillText(c.sym,px+s/2,py+s/2+1)}}
-   cx.globalAlpha=1}
-  if(mode!=='drill'){cx.strokeStyle='rgba(0,0,0,.15)';cx.lineWidth=1;cx.beginPath();for(let x=x0;x<=x1;x++){cx.moveTo(V.x+x*s,V.y+y0*s);cx.lineTo(V.x+x*s,V.y+y1*s)}for(let y=y0;y<=y1;y++){cx.moveTo(V.x+x0*s,V.y+y*s);cx.lineTo(V.x+x1*s,V.y+y*s)}cx.stroke()}
- }
- if(showOrig&&srcImg){cx.globalAlpha=.5;cx.imageSmoothingEnabled=true;cx.drawImage(srcImg,V.x,V.y,P.cols*s,P.rows*s);cx.globalAlpha=1}
- if(showGrid&&s*10>=24){cx.strokeStyle='rgba(194,24,91,.75)';cx.lineWidth=1.2;cx.beginPath();for(let x=0;x<=P.cols;x+=10){cx.moveTo(V.x+x*s,V.y);cx.lineTo(V.x+x*s,V.y+P.rows*s)}for(let y=0;y<=P.rows;y+=10){cx.moveTo(V.x,V.y+y*s);cx.lineTo(V.x+P.cols*s,V.y+y*s)}cx.stroke()}
- cx.strokeStyle='rgba(0,0,0,.4)';cx.lineWidth=1;cx.strokeRect(V.x,V.y,P.cols*s,P.rows*s);
- $('hint').textContent=`${P.cols}×${P.rows} стразов · масштаб ${Math.round(V.s*10)/10}`;
+ const s=V.s,W=stage.clientWidth,H=stage.clientHeight,[ew,eh]=ext();
+ drawScene(cx,s,V.x,V.y,W,H,mode,false);
+ if(showOrig&&srcImg){cx.globalAlpha=.5;cx.imageSmoothingEnabled=true;cx.drawImage(srcImg,V.x,V.y,ew*s,eh*s);cx.globalAlpha=1}
+ if(showGrid&&s*10>=24){cx.strokeStyle='rgba(194,24,91,.75)';cx.lineWidth=1.2;cx.beginPath();for(let x=0;x<=ew;x+=10){cx.moveTo(V.x+x*s,V.y);cx.lineTo(V.x+x*s,V.y+eh*s)}for(let y=0;y<=eh;y+=10){cx.moveTo(V.x,V.y+y*s);cx.lineTo(V.x+ew*s,V.y+y*s)}cx.stroke()}
+ cx.strokeStyle='rgba(0,0,0,.4)';cx.lineWidth=1;cx.strokeRect(V.x,V.y,ew*s,eh*s);
+ $('hint').textContent=`${fmt(totalStones())} страз · ${P.cols}×${P.rows}`;
 }
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
 
 // ===== жесты =====
 const ptr=new Map();let gest=null,lastCell=null;
-const cellAt=(e)=>{const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-V.x)/V.s),y=Math.floor((e.clientY-r.top-V.y)/V.s);return x>=0&&y>=0&&x<P.cols&&y<P.rows?[x,y]:null};
+const cellAt=e=>{const r=cv.getBoundingClientRect();return cellAtW((e.clientX-r.left-V.x)/V.s,(e.clientY-r.top-V.y)/V.s)};
 function zoomAt(f,mx,my){const ns=Math.max(.5,Math.min(80,V.s*f));V.x=mx-(mx-V.x)*ns/V.s;V.y=my-(my-V.y)*ns/V.s;V.s=ns;req()}
 cv.addEventListener('pointerdown',e=>{if(!P)return;cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptr.size===2){if(gest&&gest.t==='paint')endStroke();const[a,b]=[...ptr.values()];gest={t:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,v:{...V}};return}
@@ -319,8 +471,8 @@ cv.addEventListener('pointerdown',e=>{if(!P)return;cv.setPointerCapture(e.pointe
  const c=cellAt(e);
  if(tool==='pan'||e.button===1||!c){gest={t:'pan',x:e.clientX,y:e.clientY};return}
  const v=P.cells[c[1]*P.cols+c[0]];
- if(tool==='pick'){if(v!==EMPTY){brushCode=P.colors[v].code;setTool('brush');curUI();toast('Цвет '+brushCode+' выбран')}return}
- if(tool==='swap'){if(v===EMPTY)return;openPick('Заменить '+P.colors[v].code+' на…',P.colors[v],code=>{pushUndo();replaceColor(v,code);changed();toast('Цвет заменён на всей схеме')});return}
+ if(tool==='pick'){if(v!==EMPTY){brushCode=P.colors[v].code;setTool('brush');curUI();toast(lbl(P.colors[v])+' выбран')}return}
+ if(tool==='swap'){if(v===EMPTY)return;openPick('Заменить '+lbl(P.colors[v])+' на…',P.colors[v],code=>{pushUndo();replaceColor(v,code);changed();toast('Цвет заменён на всей схеме')});return}
  if((tool==='brush'||tool==='fill')&&!brushCode){toast('Сначала выберите цвет');return}
  if(tool==='fill'){pushUndo();flood(c[0],c[1]);changed();return}
  pushUndo();paint(c[0],c[1]);lastCell=c;gest={t:'paint'};req();
@@ -343,87 +495,178 @@ $('zFit').onclick=fit;
 function setTool(t){tool=t;document.querySelectorAll('.tl').forEach(b=>b.classList.toggle('on',b.dataset.t===t));stage.style.cursor=t==='pan'?'grab':'crosshair'}
 document.querySelectorAll('.tl').forEach(b=>b.onclick=()=>{setTool(b.dataset.t);if((tool==='brush'||tool==='fill')&&!brushCode)toast('Выберите цвет кисти внизу справа')});
 document.querySelectorAll('#bsz button').forEach(b=>b.onclick=()=>{bsize=+b.dataset.s;document.querySelectorAll('#bsz button').forEach(x=>x.classList.toggle('on',x===b))});
-function curUI(){const d=brushCode&&DBY[brushCode],sw=$('curSw');if(d){sw.style.background=`rgb(${d.r},${d.g},${d.b})`;const i=P.colors.findIndex(c=>c.code===brushCode);sw.textContent=i>=0?P.colors[i].sym:'';sw.style.color=txtOn(d);$('curCode').textContent='DMC '+brushCode}else{sw.style.background='var(--line)';sw.textContent='';$('curCode').textContent='не выбран'}}
-$('cur').onclick=()=>openPick('Цвет кисти',brushCode?DBY[brushCode]:null,code=>{brushCode=code;curUI();if(tool!=='fill')setTool('brush')});
+$('bslot').onchange=e=>{bslot=+e.target.value};
+function curUI(){const d=brushCode&&byCode(brushCode),sw=$('curSw');if(d){sw.style.background=rgb(d);const i=P.colors.findIndex(c=>c.code===brushCode);sw.textContent=i>=0?P.colors[i].sym:'';sw.style.color=txtOn(d);$('curCode').textContent=cname(brushCode)}else{sw.style.background='var(--line)';sw.textContent='';$('curCode').textContent='не выбран'}}
+$('cur').onclick=()=>openPick('Цвет кисти',brushCode?byCode(brushCode):null,code=>{brushCode=code;curUI();if(tool!=='fill')setTool('brush')});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pv').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
-function priceOf(c){return c.price!=null&&c.price!==''?+c.price:+P.price}
+function priceCS(ci,si){const c=P.colors[ci],s=P.slots[si]||{};return c.price!=null&&c.price!==''?+c.price:(s.price!=null&&s.price!==''?+s.price:+P.price)}
 function need(n){return Math.ceil(n*(1+(+P.spare||0)/100))}
+function costOf(ci){let t=0;cs[ci].forEach((n,si)=>{if(n)t+=need(n)*priceCS(ci,si)});return t}
+function needOf(ci){return cs[ci].reduce((s,n)=>s+(n?need(n):0),0)}
+function bySz(ci){return P.slots.length>1?cs[ci].map((n,si)=>n?sizeTxt(P.slots[si].mm)+': '+fmt(n):'').filter(Boolean).join(' · '):''}
+function slotsSummary(){return P.slots.map(slotTxt).join(', ')}
+function syncInputs(){$('iPrice').value=P.price;$('iSpare').value=P.spare;$('iBag').value=P.bag;$('iExtra').value=P.extra}
 function renderPanels(){
  if(!P)return;const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]);
- $('legend').innerHTML=ord.map(i=>{const c=P.colors[i];return`<button class="row${i===hl?' hl':''}" data-i="${i}"><span class="sw" style="background:rgb(${c.r},${c.g},${c.b});color:${txtOn(c)}">${esc(c.sym)}</span><span><b>DMC ${esc(c.code)}</b><small>${fmt(counts[i])} шт · с запасом ${fmt(need(counts[i]))}${c.price!=null?' · своя цена':''}</small></span><span class="n">${rub(need(counts[i])*priceOf(c))}</span></button>`}).join('');
- let tot=0,totN=0,cost=0;P.colors.forEach((c,i)=>{tot+=counts[i];totN+=need(counts[i]);cost+=need(counts[i])*priceOf(c)});
- const bags=P.bag>0?P.colors.reduce((s,c,i)=>s+Math.ceil(need(counts[i])/P.bag),0):0;
- const all=cost+(+P.extra||0);
- $('tot').innerHTML=`<div class="big"><span>Итого стоимость</span><b>${rub(all)}</b></div><div><span>Стразов</span><b>${fmt(tot)}</b></div><div><span>С запасом</span><b>${fmt(totN)}</b></div><div><span>Цветов</span><b>${P.colors.length}</b></div><div><span>Стразы, ₽</span><b>${rub(cost)}</b></div><div><span>Пакетиков</span><b>${bags||'—'}</b></div><div><span>Размер</span><b>${(P.cols*mm()/10).toFixed(1)}×${(P.rows*mm()/10).toFixed(1)}</b></div>`;
- $('costList').innerHTML='<h3>По цветам</h3>'+ord.map(i=>{const c=P.colors[i],n=need(counts[i]);return`<div class="row" style="cursor:default"><span class="sw" style="background:rgb(${c.r},${c.g},${c.b});color:${txtOn(c)}">${esc(c.sym)}</span><span><b>DMC ${esc(c.code)}</b><small>${fmt(n)} шт × ${priceOf(c)} ₽${P.bag>0?' · '+Math.ceil(n/P.bag)+' пак.':''}</small></span><span class="n">${rub(n*priceOf(c))}</span></div>`}).join('');
- $('info').textContent=`Сетка ${P.cols}×${P.rows} = ${fmt(P.cols*P.rows)} клеток. ${P.drill==='rd'?'Круглые 2,8 мм':'Квадратные 2,5 мм'}. Цвета DMC подобраны по экранному оттенку — у разных производителей стразы могут немного отличаться.`;
- $('sub').textContent=`${(P.cols*mm()/10).toFixed(0)}×${(P.rows*mm()/10).toFixed(0)} см · ${P.colors.length} цв. · ${rub(all)}`;
+ $('legend').innerHTML=ord.map(i=>{const c=P.colors[i],bz=bySz(i);return`<button class="row${i===hl?' hl':''}" data-i="${i}"><span class="sw" style="background:${rgb(c)};color:${txtOn(c)}">${esc(c.sym)}</span><span><b>${esc(lbl(c))}</b><small>${fmt(counts[i])} шт · с запасом ${fmt(needOf(i))}${bz?' · '+esc(bz):''}${c.price!=null?' · своя цена':''}</small></span><span class="n">${rub(costOf(i))}</span></button>`}).join('');
+ let tot=0,totN=0,cost=0,bags=0;P.colors.forEach((c,i)=>{tot+=counts[i];totN+=needOf(i);cost+=costOf(i);if(P.bag>0)cs[i].forEach(n=>{if(n)bags+=Math.ceil(need(n)/P.bag)})});
+ const all=cost+(+P.extra||0),[wc,hc]=cmWH();
+ $('tot').innerHTML=`<div class="big"><span>Итого стоимость</span><b>${rub(all)}</b></div><div><span>Страз</span><b>${fmt(tot)}</b></div><div><span>С запасом</span><b>${fmt(totN)}</b></div><div><span>Цветов</span><b>${P.colors.length}</b></div><div><span>Стразы, ₽</span><b>${rub(cost)}</b></div><div><span>Пакетов</span><b>${bags||'—'}</b></div><div><span>Размер, см</span><b>${wc.toFixed(1)}×${hc.toFixed(1)}</b></div>`;
+ const ae=document.activeElement,inCost=ae&&ae.closest&&ae.closest('#pCost')&&ae.tagName==='INPUT';
+ if(!inCost){
+  const szRows=P.slots.map((sl,si)=>{let n=0;cs.forEach(r=>n+=r[si]||0);return`<div class="row" style="cursor:default"><span class="sw" style="background:var(--bg);color:var(--ink)">${si+1}</span><span><b>${esc(slotTxt(sl))}</b><small>${fmt(n)} шт · с запасом ${fmt(need(n))}</small></span><input class="sp" type="number" step="0.01" min="0" inputmode="decimal" placeholder="₽/шт" data-si="${si}" value="${sl.price??''}" aria-label="Цена за 1 страз этого размера"></div>`}).join('');
+  $('costList').innerHTML='<h3>По размерам (своя цена за 1 шт)</h3>'+szRows+'<h3 style="margin-top:12px">По цветам</h3>'+ord.map(i=>{const c=P.colors[i],n=needOf(i);return`<div class="row" style="cursor:default"><span class="sw" style="background:${rgb(c)};color:${txtOn(c)}">${esc(c.sym)}</span><span><b>${esc(lbl(c))}</b><small>${fmt(n)} шт${P.bag>0?' · '+cs[i].reduce((s,k)=>s+(k?Math.ceil(need(k)/P.bag):0),0)+' пак.':''}</small></span><span class="n">${rub(costOf(i))}</span></div>`}).join('');
+  syncInputs()}
+ $('info').textContent=`${P.cols}×${P.rows} мест, шаг ${num(P.pitch)} мм${P.gap?' (зазор '+num(P.gap)+' мм)':''}. Стразы: ${slotsSummary()}. Цвета подобраны по экранному оттенку — у разных производителей стразы могут немного отличаться.`;
+ $('sub').textContent=`${wc.toFixed(0)}×${hc.toFixed(0)} см · ${P.colors.length} цв. · ${rub(all)}`;
  $('bUndo').disabled=!undo.length;$('bRedo').disabled=!redo.length;$('bUndo').style.opacity=undo.length?1:.35;$('bRedo').style.opacity=redo.length?1:.35;
+ const bs=$('bslot');bs.style.display=P.slots.length>1?'':'none';if(P.slots.length>1)bs.innerHTML='<option value="-1">Размер: как был</option>'+P.slots.map((s,i)=>`<option value="${i}"${i===bslot?' selected':''}>${esc(sizeTxt(s.mm))}</option>`).join('');
+ bgUI();renderStock();
 }
 function changed(){compact();dirty=true;req();renderPanels();curUI();save()}
 $('legend').onclick=e=>{const b=e.target.closest('.row');if(b)openCol(+b.dataset.i)};
 [['iPrice','price'],['iSpare','spare'],['iBag','bag'],['iExtra','extra']].forEach(([id,k])=>$(id).addEventListener('input',e=>{P[k]=e.target.value===''?0:+e.target.value;renderPanels();save()}));
-document.querySelectorAll('#segMode .chip').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#segMode .chip').forEach(x=>x.classList.toggle('on',x===b));req()});
+$('costList').addEventListener('input',e=>{const t=e.target.closest('.sp');if(!t)return;P.slots[+t.dataset.si].price=t.value===''?null:+t.value;renderPanels();save()});
+function setMode(m){mode=m;document.querySelectorAll('#segMode .chip,#vq button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));dirty=true;req()}
+document.querySelectorAll('#segMode .chip,#vq button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('tOrig').onclick=e=>{showOrig=!showOrig;e.target.classList.toggle('on',showOrig);req()};
 $('tGrid').onclick=e=>{showGrid=!showGrid;e.target.classList.toggle('on',showGrid);req()};
 $('bUndo').onclick=()=>{if(!undo.length)return;redo.push(snap());restore(undo.pop())};
 $('bRedo').onclick=()=>{if(!redo.length)return;undo.push(snap());restore(redo.pop())};
-$('bClean').onclick=()=>{pushUndo();const n=cleanup();changed();toast(n?`Заменено одиночных стразов: ${fmt(n)}`:'Одиночных стразов нет')};
-$('bAddCol').onclick=()=>openPick('Добавить цвет',null,code=>{brushCode=code;curUI();setTool('brush');toast('Рисуйте цветом '+code)});
+$('bClean').onclick=()=>{pushUndo();const n=cleanup();changed();toast(n?`Заменено одиночных страз: ${fmt(n)}`:'Одиночных страз нет')};
+$('bAddCol').onclick=()=>openPick('Добавить цвет',null,code=>{brushCode=code;curUI();setTool('brush');toast('Рисуйте цветом '+cname(code))});
+// фон в готовой схеме
+const BGS=[['#1a1a1a','чёрная'],['#ffffff','белая'],['#2b292c','графит'],['#9e9e9e','серая'],['#e8d9c0','бежевая'],['#1f3a93','синяя'],['#b71c1c','красная'],['#c2185b','розовая']];
+const bgChips=cur=>BGS.map(([c,t])=>`<button class="bgs${cur===c?' on':''}" data-bg="${c}" style="background:${c}" aria-label="Ткань ${t}"></button>`).join('');
+function bgUI(){if(!P)return;$('segBgV').innerHTML=bgChips(P.bg)+`<input type="color" id="iBgV" value="${P.bg}" aria-label="Свой цвет ткани">`;$('iBgV').oninput=e=>{P.bg=e.target.value;dirty=true;req();save()}}
+$('segBgV').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;P.bg=b.dataset.bg;dirty=true;req();bgUI();save()};
+$('bCutBg').onclick=()=>{pushUndo();const n=cutBg();changed();toast(n?`Фон убран: ${fmt(n)} страз`:'Фон по краям не найден')};
+$('bFillBg').onclick=()=>openPick('Заполнить пустые места цветом',null,code=>{pushUndo();const n=fillEmpty(code);changed();toast(n?`Фон заменён: ${fmt(n)} страз`:'Пустых мест нет')});
+// SS / мм
+document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;UNIT=b.dataset.u;ls.set('strazo.unit',UNIT);newUI();if(P)renderPanels();if($('shStock').classList.contains('on'))skUI()});
 
 // листы
 const open=id=>$(id).classList.add('on'),close=id=>$(id).classList.remove('on');
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.classList.remove('on')}));
 let colI=-1;
-function openCol(i){colI=i;const c=P.colors[i];$('cSw').style.background=`rgb(${c.r},${c.g},${c.b})`;$('cSw').textContent=c.sym;$('cSw').style.color=txtOn(c);$('cTtl').textContent='DMC '+c.code;$('cInfo').textContent=`${fmt(counts[i])} стразов · ${(counts[i]/P.cells.length*100).toFixed(1)}% схемы`;$('cPrice').value=c.price??'';$('cHl').textContent=hl===i?'Снять подсветку':'Подсветить на схеме';open('shCol')}
+function openCol(i){colI=i;const c=P.colors[i];$('cSw').style.background=rgb(c);$('cSw').textContent=c.sym;$('cSw').style.color=txtOn(c);$('cTtl').textContent=lbl(c);const bz=bySz(i);$('cInfo').textContent=`${fmt(counts[i])} страз · ${(counts[i]/Math.max(1,totalStones())*100).toFixed(1)}% схемы${bz?' · '+bz:''}`;$('cPrice').value=c.price??'';$('cHl').textContent=hl===i?'Снять подсветку':'Подсветить на схеме';open('shCol')}
 $('cBrush').onclick=()=>{brushCode=P.colors[colI].code;curUI();setTool('brush');close('shCol')};
-$('cRepl').onclick=()=>{const i=colI;close('shCol');openPick('Заменить '+P.colors[i].code+' на…',P.colors[i],code=>{pushUndo();replaceColor(i,code);changed();toast('Цвет заменён')})};
-$('cMerge').onclick=()=>{const i=colI;close('shCol');openPick('Объединить '+P.colors[i].code+' с…',P.colors[i],code=>{pushUndo();mergeInto(i,colorIdx(code));changed();toast('Цвета объединены')},true)};
+$('cRepl').onclick=()=>{const i=colI;close('shCol');openPick('Заменить '+lbl(P.colors[i])+' на…',P.colors[i],code=>{pushUndo();replaceColor(i,code);changed();toast('Цвет заменён')})};
+$('cMerge').onclick=()=>{const i=colI;close('shCol');openPick('Объединить '+lbl(P.colors[i])+' с…',P.colors[i],code=>{pushUndo();mergeInto(i,colorIdx(code));changed();toast('Цвета объединены')},true)};
 $('cHl').onclick=()=>{hl=hl===colI?-1:colI;dirty=true;req();renderPanels();close('shCol')};
-$('cDel').onclick=()=>{pushUndo();for(let k=0;k<P.cells.length;k++)if(P.cells[k]===colI)P.cells[k]=EMPTY;close('shCol');changed();toast('Клетки стали пустыми')};
+$('cDel').onclick=()=>{pushUndo();for(let k=0;k<P.cells.length;k++)if(P.cells[k]===colI)P.cells[k]=EMPTY;close('shCol');changed();toast('Эти места стали пустыми')};
 $('cPrice').addEventListener('input',e=>{P.colors[colI].price=e.target.value===''?null:+e.target.value;renderPanels();save()});
 
-let pickCb=null,pickRef=null,pickOnly=false;
-function openPick(t,ref,cb,only){pickCb=cb;pickRef=ref;pickOnly=!!only;$('pkTtl').textContent=t;$('pkQ').value='';$('pkQ').style.display=only?'none':'';renderPick();open('shPick')}
-function renderPick(){const q=$('pkQ').value.trim().toLowerCase();let list=pickOnly?P.colors.filter(c=>!pickRef||c.code!==pickRef.code).map(c=>DBY[c.code]):DMC.slice();
- if(q)list=list.filter(d=>d.code.toLowerCase().startsWith(q));
+let pickCb=null,pickRef=null,pickOnly=false,pickPal='dmc';
+function openPick(t,ref,cb,only,pal){pickCb=cb;pickRef=ref;pickOnly=!!only;pickPal=pal||curPal();$('pkTtl').textContent=t;$('pkQ').value='';$('pkQ').placeholder=pickPal==='cr'?'Название, например Siam':'Номер DMC, например 310';$('pkQ').style.display=only?'none':'';renderPick();open('shPick')}
+function renderPick(){const q=$('pkQ').value.trim().toLowerCase(),BY=PBY[pickPal];let list=pickOnly?P.colors.filter(c=>!pickRef||c.code!==pickRef.code).map(c=>BY[c.code]).filter(Boolean):PALS[pickPal].slice();
+ if(q)list=list.filter(d=>d.code.toLowerCase().startsWith(q)||d.name.toLowerCase().includes(q));
  if(pickRef){const L=lab(pickRef.r,pickRef.g,pickRef.b);list.sort((a,b)=>d2(a.L,L)-d2(b.L,L))}
- const inP=new Set(P.colors.map(c=>c.code));
- $('pkNote').textContent=pickOnly?'Цвета этой схемы, ближайшие сверху':pickRef?'Сверху — самые похожие оттенки. Точкой отмечены цвета, уже есть в схеме':'Все цвета DMC. Точкой отмечены цвета, которые уже есть в схеме';
- $('pkGrid').innerHTML=list.slice(0,q?200:500).map(d=>`<button class="dm" data-c="${esc(d.code)}"><i style="background:rgb(${d.r},${d.g},${d.b})"></i>${esc(d.code)}${inP.has(d.code)?' •':''}</button>`).join('')||'<p class="note">Нет такого номера</p>'}
+ const inP=new Set(P&&pickPal===curPal()?P.colors.map(c=>c.code):[]);
+ $('pkNote').textContent=pickOnly?'Цвета этой схемы, ближайшие сверху':pickRef?'Сверху — самые похожие оттенки. Точкой отмечены цвета, которые уже есть в схеме':(pickPal==='cr'?'Цвета «Хрусталь». ':'Все цвета DMC. ')+'Точкой отмечены цвета, которые уже есть в схеме';
+ $('pkGrid').innerHTML=list.slice(0,q?200:500).map(d=>`<button class="dm" data-c="${esc(d.code)}"><i style="background:${rgb(d)}"></i>${esc(pickPal==='cr'?d.name:d.code)}${inP.has(d.code)?' •':''}</button>`).join('')||'<p class="note">Ничего не найдено</p>'}
 $('pkQ').addEventListener('input',renderPick);
 $('pkGrid').onclick=e=>{const b=e.target.closest('.dm');if(!b)return;close('shPick');pickCb&&pickCb(b.dataset.c)};
 
-// новая схема
+// ===== редактор вида и размера страза (новая схема и склад) =====
+function edUI(p,sl,cb){
+ $(p+'Kind').innerHTML=Object.entries(KINDS).map(([k,t])=>`<button class="chip${sl.kind===k?' on':''}" data-k="${k}">${t}</button>`).join('');
+ const hs=sl.kind==='sew'||sl.kind==='fig';$(p+'Shape').style.display=hs?'':'none';
+ if(hs)$(p+'Shape').innerHTML=Object.entries(SHAPES).map(([k,t])=>`<button class="chip${slotShape(sl)===k?' on':''}" data-s="${k}">${t}</button>`).join('');
+ const list=sl.kind==='rd'?SS.map(s=>s[1]):KSIZES[sl.kind];
+ $(p+'SS').innerHTML=list.map(v=>`<button class="chip${Math.abs(v-sl.mm)<.01?' on':''}" data-v="${v}">${sizeTxt(v)}</button>`).join('');
+ const mi=$(p+'MM');if(document.activeElement!==mi)mi.value=sl.mm;
+ $(p+'Kind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;sl.kind=b.dataset.k;if(hs===false&&(sl.kind==='sew'||sl.kind==='fig'))sl.shape=sl.shape&&sl.shape!=='circle'?sl.shape:'drop';const l=sl.kind==='rd'?SS.map(s=>s[1]):KSIZES[sl.kind];if(!l.some(v=>Math.abs(v-sl.mm)<.01))sl.mm=sl.kind==='rd'?2.8:l[Math.min(2,l.length-1)];cb()};
+ $(p+'Shape').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sl.shape=b.dataset.s;cb()};
+ $(p+'SS').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;sl.mm=+b.dataset.v;cb()};
+ mi.oninput=()=>{const v=+String(mi.value).replace(',','.');if(v>=.5&&v<=40){sl.mm=v;cb()}};
+ document.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===UNIT));
+}
+
+// ===== новая схема =====
 const SIZES=[[20,30],[30,40],[40,50],[50,65],[60,80]];
-function newUI(){$('segSize').innerHTML=SIZES.map(([w,h])=>`<button class="chip${S.w===w&&S.h===h?' on':''}" data-w="${w}" data-h="${h}">${w}×${h}</button>`).join('');$('iW').value=S.w;$('iH').value=S.h;
- document.querySelectorAll('#segDrill .chip').forEach(b=>b.classList.toggle('on',b.dataset.d===S.drill));
- [['iK','oK','k'],['iBr','oBr','br'],['iCt','oCt','ct'],['iSt','oSt','st']].forEach(([i,o,k])=>{$(i).value=S[k];$(o).textContent=S[k]});
+const RNG=[['iK','oK','k'],['iBr','oBr','br'],['iCt','oCt','ct'],['iSt','oSt','st'],['iSkip','oSkip','skip']];
+function autoFrom(){const l=S.mslots;l.sort((a,b)=>a.mm-b.mm);l.forEach((s,i)=>s.from=Math.round(i*100/l.length))}
+function newUI(){
+ $('segSize').innerHTML=SIZES.map(([w,h])=>`<button class="chip" data-w="${w}" data-h="${h}">${w}×${h}</button>`).join('');
+ if(document.activeElement!==$('iW'))$('iW').value=S.w;if(document.activeElement!==$('iH'))$('iH').value=S.h;
+ document.querySelectorAll('#segMulti .chip').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===!!S.multi));
+ const sl=slotsOf(S);slotSel=Math.min(slotSel,sl.length-1);
+ const m=!!S.multi;['slotList','bAddSlot','lFrom','lInv','mHint'].forEach(id=>$(id).style.display=m?'':'none');
+ if(m){$('slotList').innerHTML=sl.map((s,i)=>`<div class="slot${i===slotSel?' on':''}" data-i="${i}"><span>${i+1}</span><b>${esc(slotTxt(s))}</b><small>от ${s.from||0}%</small>${sl.length>2?`<button class="ib sm" data-del="${i}" aria-label="Убрать этот размер">×</button>`:'<i></i>'}</div>`).join('');
+  if(document.activeElement!==$('iFrom'))$('iFrom').value=sl[slotSel].from||0;$('iInv').checked=!!S.inv}
+ edUI('e',sl[slotSel],newUI);
+ document.querySelectorAll('#segLay .chip').forEach(b=>b.classList.toggle('on',b.dataset.l===S.layout));
+ if(document.activeElement!==$('iGap'))$('iGap').value=S.gap;$('iPal').value=S.pal;
+ $('segBg').innerHTML=bgChips(S.bg)+`<input type="color" id="iBg" value="${S.bg}" aria-label="Свой цвет ткани">`;$('iBg').oninput=e=>{S.bg=e.target.value};
+ document.querySelectorAll('#segCut .chip').forEach(b=>b.classList.toggle('on',+b.dataset.c===(+S.cut||0)));
+ RNG.forEach(([i,o,k])=>{$(i).value=S[k]||0;$(o).textContent=S[k]||0});
  gInfo()}
-function gInfo(){const m=S.drill==='rd'?2.8:2.5,c=Math.round(S.w*10/m),r=Math.round(S.h*10/m);$('gridInfo').textContent=`Получится ${c}×${r} = ${fmt(c*r)} стразов.${photo?'':' Сначала выберите фото.'}`;document.querySelectorAll('#segSize .chip').forEach(b=>b.classList.toggle('on',+b.dataset.w===S.w&&+b.dataset.h===S.h))}
+function gInfo(){const sl=slotsOf(S),pitch=Math.max(...sl.map(s=>+s.mm))+(+S.gap||0),[c,r]=dims(S.w,S.h,S.layout,pitch);
+ $('gridInfo').textContent=`Шаг ${num(pitch)} мм · до ${fmt(c*r)} страз (${c}×${r}).${photo?'':' Сначала выберите фото.'}`;
+ document.querySelectorAll('#segSize .chip').forEach(b=>b.classList.toggle('on',+b.dataset.w===S.w&&+b.dataset.h===S.h))}
 $('segSize').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.w=+b.dataset.w;S.h=+b.dataset.h;newUI()};
-$('iW').oninput=e=>{S.w=Math.max(5,Math.min(150,+e.target.value||5));gInfo()};$('iH').oninput=e=>{S.h=Math.max(5,Math.min(150,+e.target.value||5));gInfo()};
+$('iW').oninput=e=>{S.w=Math.max(3,Math.min(200,+e.target.value||3));gInfo()};$('iH').oninput=e=>{S.h=Math.max(3,Math.min(200,+e.target.value||3));gInfo()};
 $('iW').onblur=$('iH').onblur=newUI;
 $('bAspect').onclick=()=>{if(!photo)return toast('Сначала выберите фото');const a=(photo.naturalHeight||photo.height)/(photo.naturalWidth||photo.width);S.h=Math.round(S.w*a);newUI()};
-$('segDrill').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.drill=b.dataset.d;newUI()};
-[['iK','oK','k'],['iBr','oBr','br'],['iCt','oCt','ct'],['iSt','oSt','st']].forEach(([i,o,k])=>$(i).addEventListener('input',e=>{S[k]=+e.target.value;$(o).textContent=S[k];if(k==='k')newUI()}));
+$('segMulti').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.multi=b.dataset.v==='1';slotSel=0;newUI()};
+$('slotList').onclick=e=>{const d=e.target.closest('[data-del]');if(d){S.mslots.splice(+d.dataset.del,1);autoFrom();slotSel=0;newUI();return}const r=e.target.closest('.slot');if(r){slotSel=+r.dataset.i;newUI()}};
+$('bAddSlot').onclick=()=>{const l=S.mslots,last=l[l.length-1],nx=last.kind==='rd'?(SS.find(s=>s[1]>last.mm+.01)||SS[SS.length-1])[1]:(KSIZES[last.kind].find(v=>v>last.mm+.01)||last.mm+2);const ns={...last,mm:nx};l.push(ns);autoFrom();slotSel=l.indexOf(ns);newUI()};
+$('iFrom').oninput=e=>{const s=slotsOf(S)[slotSel];s.from=Math.max(0,Math.min(100,+e.target.value||0));const r=document.querySelector(`.slot[data-i="${slotSel}"] small`);if(r)r.textContent='от '+s.from+'%'};
+$('iInv').onchange=e=>{S.inv=e.target.checked};
+$('segLay').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.layout=b.dataset.l;newUI()};
+$('iGap').oninput=e=>{S.gap=Math.max(0,Math.min(10,+String(e.target.value).replace(',','.')||0));gInfo()};
+$('iPal').onchange=e=>{S.pal=e.target.value};
+$('segBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(b){S.bg=b.dataset.bg;newUI()}};
+$('segCut').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.cut=+b.dataset.c;newUI()};
+RNG.forEach(([i,o,k])=>$(i).addEventListener('input',e=>{S[k]=+e.target.value;$(o).textContent=S[k]}));
 function setPhoto(img){photo=img;$('phBox').innerHTML='';const t=document.createElement('img');t.src=img.src||img.toDataURL();t.alt='Выбранное фото';$('phBox').appendChild(t);newUI()}
 $('iFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{// уменьшаем крупные фото
- const m=1200,s=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const im=new Image();im.onload=()=>setPhoto(im);im.src=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src)};img.onerror=()=>toast('Не удалось открыть это фото');img.src=URL.createObjectURL(f)};
+ const m=1600,s=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const im=new Image();im.onload=()=>setPhoto(im);im.src=c.toDataURL('image/jpeg',.88);URL.revokeObjectURL(img.src)};img.onerror=()=>toast('Не удалось открыть это фото');img.src=URL.createObjectURL(f)};
 $('bNew').onclick=()=>{newUI();open('shNew')};
 $('bGen').onclick=async()=>{if(!photo)return toast('Выберите фото');const pr=$('prog'),bar=pr.firstElementChild;pr.style.display='block';$('bGen').disabled=true;
- try{const np=await generate(photo,S,p=>bar.style.width=p*100+'%');if(P)pushUndo();P=np;P.photo=photo.src;await loadSrc();if(cleanOpt)cleanup();hl=-1;brushCode=null;changed();fit();close('shNew');toast(`Готово: ${P.colors.length} цветов`)}
+ try{const np=await generate(photo,S,p=>bar.style.width=p*100+'%');const oldPal=P&&P.pal;P=norm(np);P.photo=photo.src;undo=[];redo=[];bslot=-1;if(oldPal!==P.pal)brushCode=null;await loadSrc();if(P.layout==='grid'&&!P.multi)cleanup();hl=-1;changed();fit();close('shNew');toast(`Готово: ${fmt(totalStones())} страз, ${P.colors.length} цветов`)}
  catch(err){toast('Ошибка: '+err.message)}finally{pr.style.display='none';bar.style.width=0;$('bGen').disabled=false}};
-const cleanOpt=true;
 function loadSrc(){return new Promise(r=>{if(!P||!P.src){srcImg=null;return r()}const i=new Image();i.onload=()=>{srcImg=i;r()};i.onerror=()=>r();i.src=P.src})}
-// undo для смены проекта хранит только клетки — при откате на другой размер просто не применяем
-const _restore=restore;restore=s=>{if(s.cells.length!==P.cells.length){toast('Эту операцию отменить нельзя');return}_restore(s)};
+
+// ===== склад купленных страз =====
+let STOCK=[];try{STOCK=JSON.parse(ls.get('strazo.stock'))||[]}catch(e){STOCK=[]}
+const saveStock=()=>ls.set('strazo.stock',JSON.stringify(STOCK));
+const skey=(pal,code,sl)=>pal+'|'+code+'|'+slotKey(sl);
+const stockOf=(pal,code,sl)=>{const k=skey(pal,code,sl);return STOCK.filter(a=>skey(a.pal,a.code,a)===k)};
+const val=a=>a.qty0?(+a.paid||0)*a.qty/a.qty0:(+a.paid||0);
+function renderStock(){
+ const tq=STOCK.reduce((s,a)=>s+a.qty,0),tv=STOCK.reduce((s,a)=>s+val(a),0);let rows='',buy=0,okN=0,allN=0;
+ if(P)P.colors.forEach((c,ci)=>cs[ci].forEach((n,si)=>{if(!n)return;allN++;const sl=P.slots[si],nd=need(n),have=stockOf(P.pal,c.code,sl).reduce((s,a)=>s+a.qty,0),miss=Math.max(0,nd-have);if(!miss)okN++;buy+=miss*priceCS(ci,si);
+  rows+=`<div class="row" style="cursor:default"><span class="sw" style="background:${rgb(c)};color:${txtOn(c)}">${esc(c.sym)}</span><span><b>${esc(lbl(c))} · ${esc(sizeTxt(sl.mm))}</b><small>нужно ${fmt(nd)} · на складе ${fmt(have)}</small></span><span class="n" style="color:${miss?'var(--acc)':'#2e7d32'}">${miss?'докупить '+fmt(miss):'✓ хватает'}</span></div>`}));
+ $('stTot').innerHTML=`<div class="big"><span>На складе на сумму</span><b>${rub(tv)}</b></div><div><span>Страз</span><b>${fmt(tq)}</b></div><div><span>Пакетов</span><b>${STOCK.length}</b></div><div><span>Докупить на</span><b>${rub(buy)}</b></div>`;
+ $('stNeed').innerHTML=P?`<h3>Для этой схемы: хватает ${okN} из ${allN} позиций</h3>`+rows:'';
+ $('stList').innerHTML='<h3 style="margin-top:12px">Мои пакеты</h3>'+(STOCK.length?STOCK.map(a=>{const d=byCode(a.code,a.pal)||{r:200,g:200,b:200};return`<button class="row" data-id="${esc(a.id)}"><span class="sw" style="background:${rgb(d)}"></span><span><b>${esc(cname(a.code,a.pal))} · ${esc(slotTxt(a))}</b><small>${fmt(a.qty)} шт${a.qty0&&a.qty0!==a.qty?' из '+fmt(a.qty0):''}${a.date?' · '+esc(a.date):''}</small></span><span class="n">${rub(val(a))}</span></button>`}).join(''):'<p class="note">Пока пусто. Добавьте купленные пакеты — приложение покажет, чего хватает для схемы, что докупить и сколько денег лежит на складе.</p>');
+}
+let SK=null,skArm=0,useArm=0;
+function openStock(a){const s0=P?P.slots[0]:{kind:'rd',mm:2.8};SK=a?{...a}:{id:Date.now().toString(36),pal:curPal(),code:null,kind:s0.kind,shape:s0.shape,mm:s0.mm,qty:1440,paid:'',date:new Date().toLocaleDateString('ru-RU')};SK._new=!a;skArm=0;skUI();open('shStock')}
+function skUI(){document.querySelectorAll('#skPal .chip').forEach(b=>b.classList.toggle('on',b.dataset.p===SK.pal));const d=SK.code&&byCode(SK.code,SK.pal);
+ $('skSw').style.background=d?rgb(d):'var(--line)';$('skColT').textContent=d?cname(SK.code,SK.pal):'Выбрать цвет';edUI('sk',SK,skUI);
+ [['skQty','qty'],['skPaid','paid'],['skDate','date']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=SK[k]??''});
+ $('skDel').style.display=SK._new?'none':'';$('skDel').textContent='Удалить';$('skTtl').textContent=SK._new?'Новый пакет':'Пакет на складе'}
+$('skPal').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;SK.pal=b.dataset.p;SK.code=null;skUI()};
+$('skCol').onclick=()=>openPick('Цвет пакета',SK.code?byCode(SK.code,SK.pal):null,code=>{SK.code=code;skUI()},false,SK.pal);
+$('skQty').oninput=e=>{SK.qty=Math.max(0,Math.round(+e.target.value||0))};$('skPaid').oninput=e=>{SK.paid=e.target.value===''?'':+e.target.value};$('skDate').oninput=e=>{SK.date=e.target.value};
+$('skSave').onclick=()=>{if(!SK.code)return toast('Выберите цвет');if(!(SK.qty>0))return toast('Укажите количество');const a={...SK};delete a._new;if(!a.qty0||a.qty>a.qty0)a.qty0=a.qty;
+ const i=STOCK.findIndex(x=>x.id===a.id);if(i>=0)STOCK[i]=a;else STOCK.push(a);saveStock();renderStock();close('shStock');toast('Склад обновлён')};
+$('skDel').onclick=()=>{if(Date.now()-skArm>4000){skArm=Date.now();$('skDel').textContent='Точно удалить? Нажмите ещё раз';return}STOCK=STOCK.filter(x=>x.id!==SK.id);saveStock();renderStock();close('shStock');toast('Пакет удалён')};
+$('bAddStock').onclick=()=>openStock(null);
+$('stList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const a=STOCK.find(x=>x.id===b.dataset.id);if(a)openStock(a)};
+$('bUseStock').onclick=()=>{if(!P)return;const b=$('bUseStock');if(Date.now()-useArm>4000){useArm=Date.now();b.textContent='Нажмите ещё раз, чтобы списать';setTimeout(()=>{b.textContent='Списать на эту схему'},4000);return}useArm=0;
+ let used=0,short=0;P.colors.forEach((c,ci)=>cs[ci].forEach((n,si)=>{if(!n)return;let nd=need(n);for(const a of stockOf(P.pal,c.code,P.slots[si])){if(!nd)break;if(!a.qty0)a.qty0=a.qty;const t=Math.min(a.qty,nd);a.qty-=t;nd-=t;used+=t}short+=nd}));
+ STOCK=STOCK.filter(a=>a.qty>0);saveStock();renderStock();b.textContent='Списать на эту схему';toast(`Списано ${fmt(used)} шт`+(short?`, не хватило ${fmt(short)}`:''))};
 
 // ===== сохранение =====
 let svT=0;
-function save(){clearTimeout(svT);svT=setTimeout(()=>{try{const b=new Uint8Array(P.cells.buffer.slice(0));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));const o={...P,cells:btoa(s),S};localStorage.setItem('strazo.v1',JSON.stringify(o))}catch(e){}},600)}
-function load(){try{const o=JSON.parse(localStorage.getItem('strazo.v1'));if(!o)return false;const s=atob(o.cells),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);o.cells=new Uint16Array(b.buffer);if(o.S)S={...S,...o.S};delete o.S;P=o;if(o.photo){const im=new Image();im.onload=()=>setPhoto(im);im.src=o.photo}return true}catch(e){return false}}
-
+function save(){clearTimeout(svT);svT=setTimeout(()=>{try{const o={...P,cells:b64e(new Uint8Array(P.cells.buffer,P.cells.byteOffset,P.cells.byteLength)),sz:b64e(P.sz),S};ls.set('strazo.v1',JSON.stringify(o))}catch(e){}},600)}
+function load(){try{const o=JSON.parse(ls.get('strazo.v1'));if(!o)return false;o.cells=new Uint16Array(b64d(o.cells).buffer);o.sz=o.sz?b64d(o.sz):null;
+ if(o.S){const os=o.S;if(os.drill&&!os.mslots){os.slots=[{kind:os.drill==='rd'?'rd':'sq',mm:os.drill==='rd'?2.8:2.5}];delete os.drill}S={...S,...os}}delete o.S;P=norm(o);
+ if(o.photo){const im=new Image();im.onload=()=>setPhoto(im);im.src=o.photo}return true}catch(e){return false}}
 
 // ===== Android: сохранение в «Загрузки», «Поделиться», кнопка «Назад» =====
 function blobB64(b){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)})}
@@ -432,30 +675,27 @@ function androidDl(){return{save:async({filename,data})=>{const b=data instanceo
  const out=$('expOut');if(out){out.innerHTML='<p class="note">Сохранено в «Загрузки/Strazoshop»: '+filename.replace(/[<>&]/g,'')+'</p><button class="btn" id="bShareLast" style="width:100%">Поделиться файлом</button>';$('bShareLast').onclick=()=>AndroidBridge.shareLast()}}}}
 window.androidOpenImage=function(u){const im=new Image();im.onload=()=>{setPhoto(im);open('shNew')};im.onerror=()=>toast('Не удалось открыть это фото');im.src=u};
 window.androidBack=function(){const o=[...document.querySelectorAll('.sheet.on')];if(o.length){o[o.length-1].classList.remove('on');return true}return false};
+
 // ===== экспорт =====
 let dl=null;
 async function getDl(){if(dl!==null)return dl;if(window.AndroidBridge){dl=androidDl();return dl}try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}return dl}
+function items(){const r=[];P.colors.forEach((c,ci)=>cs[ci].forEach((n,si)=>{if(n)r.push([ci,si,n])}));return r.sort((a,b)=>b[2]-a[2])}
 function exportCanvas(kind){
- const cs=Math.max(8,Math.min(26,Math.floor(4200/Math.max(P.cols,P.rows)))),m=cs*3,gw=P.cols*cs,gh=P.rows*cs;
- const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]),F=Math.max(18,cs*1.1),colW=F*12,per=Math.max(1,Math.floor((gw+m)/colW)),lh=F*2,legH=kind==='scheme'?Math.ceil(ord.length/per)*lh+F*5:F*3;
- const c=document.createElement('canvas');c.width=gw+2*m;c.height=gh+2*m+legH;const x=c.getContext('2d');
- x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.textAlign='center';x.textBaseline='middle';
- if(kind==='preview'){x.fillStyle='#222';x.fillRect(m,m,gw,gh)}
- x.font=`700 ${Math.floor(cs*.62)}px Manrope,sans-serif`;
- for(let yy=0;yy<P.rows;yy++)for(let xx=0;xx<P.cols;xx++){const v=P.cells[yy*P.cols+xx];if(v===EMPTY)continue;const cl=P.colors[v],px=m+xx*cs,py=m+yy*cs;x.fillStyle=`rgb(${cl.r},${cl.g},${cl.b})`;
-  if(kind==='preview'){x.beginPath();if(P.drill==='rd')x.arc(px+cs/2,py+cs/2,cs/2-.6,0,7);else x.rect(px+.5,py+.5,cs-1,cs-1);x.fill()}
-  else{x.fillRect(px,py,cs,cs);x.fillStyle=txtOn(cl);x.fillText(cl.sym,px+cs/2,py+cs/2+1)}}
- if(kind==='scheme'){x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1;x.beginPath();for(let i=0;i<=P.cols;i++){x.moveTo(m+i*cs,m);x.lineTo(m+i*cs,m+gh)}for(let i=0;i<=P.rows;i++){x.moveTo(m,m+i*cs);x.lineTo(m+gw,m+i*cs)}x.stroke();
-  x.strokeStyle='#c2185b';x.lineWidth=2;x.beginPath();x.fillStyle='#555';x.font=`600 ${Math.floor(cs*.7)}px Manrope,sans-serif`;
-  for(let i=0;i<=P.cols;i+=10){x.moveTo(m+i*cs,m);x.lineTo(m+i*cs,m+gh);x.fillText(i,m+i*cs,m-cs)}for(let i=0;i<=P.rows;i+=10){x.moveTo(m,m+i*cs);x.lineTo(m+gw,m+i*cs);x.fillText(i,m-cs*1.4,m+i*cs)}x.stroke()}
- const ly=m+gh+m*.6;x.textAlign='left';x.fillStyle='#111';x.font=`800 ${F*1.2}px Manrope,sans-serif`;
- let tot=0;counts.forEach(n=>tot+=n);
- x.fillText(`${(P.cols*mm()/10).toFixed(1)}×${(P.rows*mm()/10).toFixed(1)} см · ${P.cols}×${P.rows} · ${P.drill==='rd'?'круглые 2,8 мм':'квадратные 2,5 мм'} · ${fmt(tot)} стразов · ${P.colors.length} цветов`,m,ly);
- if(kind==='scheme'){x.font=`600 ${F}px Manrope,sans-serif`;const q=F*1.5;ord.forEach((i,k)=>{const cl=P.colors[i],cx0=m+(k%per)*colW,cy0=ly+F*3+Math.floor(k/per)*lh;x.fillStyle=`rgb(${cl.r},${cl.g},${cl.b})`;x.fillRect(cx0,cy0-q/2,q,q);x.strokeStyle='#999';x.lineWidth=1;x.strokeRect(cx0,cy0-q/2,q,q);x.fillStyle=txtOn(cl);x.textAlign='center';x.fillText(cl.sym,cx0+q/2,cy0+1);x.textAlign='left';x.fillStyle='#111';x.fillText(`DMC ${cl.code} — ${fmt(need(counts[i]))} шт`,cx0+q+F*.5,cy0+1)})}
+ const[ew,eh]=ext(),k=Math.max(8,Math.min(26,Math.floor(4200/Math.max(ew,eh)))),m=k*3,gw=ew*k,gh=eh*k,it=items();
+ const F=Math.max(18,k*1.1),colW=F*17,per=Math.max(1,Math.floor((gw+m)/colW)),lh=F*2,legH=kind==='scheme'?Math.ceil(it.length/per)*lh+F*5:F*3;
+ const c=document.createElement('canvas');c.width=Math.ceil(gw+2*m);c.height=Math.ceil(gh+2*m+legH);const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ drawScene(x,k,m,m,c.width,gh+2*m,kind==='scheme'?'sym':'crystal',true);
+ x.textAlign='center';x.textBaseline='middle';
+ if(kind==='scheme'){x.strokeStyle='#c2185b';x.lineWidth=2;x.beginPath();x.fillStyle='#555';x.font=`600 ${Math.floor(k*.7)}px Manrope,sans-serif`;
+  for(let i=0;i<=ew;i+=10){x.moveTo(m+i*k,m);x.lineTo(m+i*k,m+gh);x.fillText(i,m+i*k,m-k)}for(let i=0;i<=eh;i+=10){x.moveTo(m,m+i*k);x.lineTo(m+gw,m+i*k);x.fillText(i,m-k*1.4,m+i*k)}x.stroke()}
+ const ly=m+gh+m*.6,[wc,hc]=cmWH();x.textAlign='left';x.fillStyle='#111';x.font=`800 ${F*1.2}px Manrope,sans-serif`;
+ x.fillText(`${wc.toFixed(1)}×${hc.toFixed(1)} см · ${fmt(totalStones())} страз · ${P.colors.length} цветов · ${slotsSummary()}`,m,ly);
+ if(kind==='scheme'){x.font=`600 ${F}px Manrope,sans-serif`;const q=F*1.5;it.forEach(([ci,si,n],j)=>{const cl=P.colors[ci],sl=P.slots[si],cx0=m+(j%per)*colW,cy0=ly+F*3+Math.floor(j/per)*lh;x.fillStyle=rgb(cl);x.fillRect(cx0,cy0-q/2,q,q);x.strokeStyle='#999';x.lineWidth=1;x.strokeRect(cx0,cy0-q/2,q,q);x.fillStyle=txtOn(cl);x.textAlign='center';x.fillText(cl.sym,cx0+q/2,cy0+1);x.textAlign='left';x.fillStyle='#111';x.fillText(`${lbl(cl)}${P.slots.length>1?' · '+sizeTxt(sl.mm):''} — ${fmt(need(n))} шт`,cx0+q+F*.5,cy0+1)})}
  return c;
 }
-function csv(){const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]);let s='Символ;DMC;Количество;С запасом;Цена за шт;Сумма\n';let t=0;ord.forEach(i=>{const c=P.colors[i],n=need(counts[i]),p=priceOf(c);t+=n*p;s+=`${c.sym};${c.code};${counts[i]};${n};${String(p).replace('.',',')};${(n*p).toFixed(2).replace('.',',')}\n`});s+=`;;;;Итого;${t.toFixed(2).replace('.',',')}\n`;return s}
-function listText(){const ord=P.colors.map((c,i)=>i).sort((a,b)=>counts[b]-counts[a]);return ord.map(i=>`${P.colors[i].sym}  DMC ${P.colors[i].code} — ${need(counts[i])} шт`).join('\n')}
+function csv(){let s='Символ;Цвет;Размер;Вид;Количество;С запасом;Цена за шт;Сумма\n',t=0;items().forEach(([ci,si,n])=>{const c=P.colors[ci],sl=P.slots[si],nd=need(n),p=priceCS(ci,si);t+=nd*p;s+=`${c.sym};${lbl(c)};${sizeTxt(sl.mm)};${slotTxt(sl)};${n};${nd};${String(p).replace('.',',')};${(nd*p).toFixed(2).replace('.',',')}\n`});s+=`;;;;;;Итого;${t.toFixed(2).replace('.',',')}\n`;return s}
+function listText(){return items().map(([ci,si,n])=>{const c=P.colors[ci];return`${c.sym}  ${lbl(c)}${P.slots.length>1?' · '+sizeTxt(P.slots[si].mm):''} — ${need(n)} шт`}).join('\n')}
 $('bExp').onclick=()=>{$('expOut').innerHTML='';open('shExp')};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const k=b.dataset.x,out=$('expOut');
  if(k==='copy'){if(window.AndroidBridge){AndroidBridge.copy(listText());toast('Список скопирован');return}try{await navigator.clipboard.writeText(listText());toast('Список скопирован')}catch(e){out.innerHTML='<pre style="white-space:pre-wrap;font-size:13px"></pre>';out.firstChild.textContent=listText()}return}
@@ -476,12 +716,13 @@ function sample(){const c=document.createElement('canvas');c.width=480;c.height=
  x.fillStyle='#140b26';x.beginPath();x.moveTo(0,640);x.lineTo(0,560);x.quadraticCurveTo(80,540,150,580);x.quadraticCurveTo(110,610,160,640);x.fill();
  const im=new Image();im.src=c.toDataURL('image/jpeg',.9);return im}
 
+
 // ===== старт =====
-newUI();setTool('pan');
-if(load()){loadSrc().then(()=>{recount();renderPanels();curUI();fit()})}
-else{const im=sample();im.onload=async()=>{setPhoto(im);S={...S,w:30,h:40,k:24};P=await generate(im,S,()=>{});P.photo=im.src;await loadSrc();cleanup();recount();renderPanels();curUI();fit();newUI();toast('Это пример. Нажмите значок фото, чтобы загрузить своё')}}
-function syncInputs(){if(!P)return;$('iPrice').value=P.price;$('iSpare').value=P.spare;$('iBag').value=P.bag;$('iExtra').value=P.extra}
-const _rp=renderPanels;renderPanels=()=>{_rp();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pCost'))return;syncInputs()};
+setTool('pan');
+if(load()){loadSrc().then(()=>{recount();renderPanels();curUI();fit();newUI()})}
+else{newUI();const im=sample();im.onload=async()=>{setPhoto(im);S={...S,w:30,h:40,k:24};P=norm(await generate(im,S,()=>{}));P.photo=im.src;await loadSrc();cleanup();recount();renderPanels();curUI();fit();newUI();toast('Это пример. Нажмите значок фото, чтобы загрузить своё')}}
+setMode(mode);
+
 }
 </script>
 </body>

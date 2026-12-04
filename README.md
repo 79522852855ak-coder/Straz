@@ -1,4 +1,6 @@
-# Стразошоп — схемы алмазной мозаики из любого фото (Android)
+# Стразия (Strazia) — схемы из страз по фото, надписи и примерка (Android)
+
+© 2026 Стразия. Все права защищены. См. [LICENSE](LICENSE).
 
 Загружаешь фото → получаешь схему из стразов, точное количество стразов каждого цвета и стоимость набора.
 
@@ -22,12 +24,14 @@
 
 ## Как получить APK
 GitHub собирает APK сам при каждом push в `main`:
-**Actions → «Сборка APK» → последний запуск → Artifacts → Strazoshop-apk**.
+**Actions → «Сборка APK» → последний запуск → Artifacts → Strazia-apk**.
 Для релиза: поставить тег `v0.1.0` — APK появится в разделе Releases.
 
 ## Устройство проекта
 ```
-app/src/main/assets/index.html   # редактор схем (вся логика, HTML+JS, без зависимостей)
+web/index.html                   # исходник приложения (HTML+JS)
+app/src/main/assets/index.html   # сжатая версия для APK: python3 tools/build_web.py
+store/                           # иконка для магазинов (512 и 1024 px)
 app/src/main/java/.../MainActivity.kt  # WebView-оболочка: выбор фото, сохранение, «Поделиться», «Назад»
 .github/workflows/android.yml    # сборка APK в GitHub Actions
 docs/research.md                 # конкуренты и план MVP

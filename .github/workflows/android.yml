@@ -43,21 +43,21 @@ jobs:
         run: |
           mkdir -p out
           cp app/build/outputs/apk/debug/app-debug.apk out/Strazoshop-debug.apk
-          cp app/build/outputs/apk/release/app-release.apk out/Strazoshop.apk
+          cp app/build/outputs/apk/release/app-release.apk out/Strazia.apk
 
       - name: Отпечаток подписи
         run: |
           AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
-          FP=$($AS verify --print-certs out/Strazoshop.apk | grep -m1 'SHA-256' | awk '{print $NF}')
+          FP=$($AS verify --print-certs out/Strazia.apk | grep -m1 'SHA-256' | awk '{print $NF}')
           echo "::notice title=Подпись APK::SHA-256 $FP"
 
       - uses: actions/upload-artifact@v5
         with:
-          name: Strazoshop-apk
+          name: Strazia-apk
           path: out/*.apk
 
       - name: Релиз по тегу
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: out/Strazoshop.apk
+          files: out/Strazia.apk

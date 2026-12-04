@@ -21,6 +21,9 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import android.content.pm.PackageManager
+import java.security.MessageDigest
+import android.app.AlertDialog
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,7 +34,8 @@ import java.io.ByteArrayOutputStream
 import kotlin.math.max
 
 /**
- * Стразошоп: оболочка Android вокруг редактора схем (assets/index.html).
+ * Стразия (Strazia): оболочка Android вокруг редактора схем (assets/index.html).
+ * © 2026 Стразия. Все права защищены. Копирование и распространение без разрешения запрещены.
  * Вся обработка фото идёт на телефоне, в сеть ничего не отправляется.
  */
 class MainActivity : ComponentActivity() {
@@ -57,6 +61,16 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (!isOfficialBuild()) {
+            AlertDialog.Builder(this)
+                .setTitle("Неофициальная копия")
+                .setMessage("Это приложение изменено без разрешения правообладателя. Установите «Стразию» из официального источника.\n\n© 2026 Стразия. Все права защищены.")
+                .setCancelable(false)
+                .setPositiveButton("Закрыть") { _, _ -> finish() }
+                .show()
+            return
+        }
 
         web = WebView(this)
         setContentView(web)
@@ -148,18 +162,35 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
+    /** Подпись APK должна совпадать с официальным ключом (SHA-256 сертификата). */
+    private fun isOfficialBuild(): Boolean = try {
+        val info = packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+        val signers = info.signingInfo?.apkContentsSigners ?: emptyArray()
+        signers.any { sig ->
+            MessageDigest.getInstance("SHA-256").digest(sig.toByteArray())
+                .joinToString("") { "%02x".format(it) } == OFFICIAL_CERT_SHA256
+        }
+    } catch (e: Exception) {
+        false
+    }
+
+    companion object {
+        private const val OFFICIAL_CERT_SHA256 =
+            "84fe240eb86c07f413e785102b7009572b6f20e3fc9c8ff6902dfe1f0e3797b7"
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleIntent(intent)
+        if (::web.isInitialized) handleIntent(intent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        web.saveState(outState)
+        if (::web.isInitialized) web.saveState(outState)
     }
 
     override fun onDestroy() {
-        web.destroy()
+        if (::web.isInitialized) web.destroy()
         super.onDestroy()
     }
 
@@ -198,7 +229,7 @@ class MainActivity : ComponentActivity() {
     /** Методы, доступные из JavaScript как window.AndroidBridge. */
     inner class Bridge {
 
-        /** Сохраняет файл в «Загрузки/Strazoshop». Возвращает "ok" или текст ошибки. */
+        /** Сохраняет файл в «Загрузки/Strazia». Возвращает "ok" или текст ошибки. */
         @JavascriptInterface
         fun save(name: String, mime: String, base64: String): String {
             return try {
@@ -206,7 +237,7 @@ class MainActivity : ComponentActivity() {
                 val values = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, name)
                     put(MediaStore.Downloads.MIME_TYPE, mime)
-                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Strazoshop")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Strazia")
                     put(MediaStore.Downloads.IS_PENDING, 1)
                 }
                 val resolver = contentResolver
@@ -246,7 +277,7 @@ class MainActivity : ComponentActivity() {
         fun copy(text: String) {
             runOnUiThread {
                 val cm = getSystemService(ClipboardManager::class.java)
-                cm.setPrimaryClip(ClipData.newPlainText("Стразы", text))
+                cm.setPrimaryClip(ClipData.newPlainText("Стразия", text))
             }
         }
 

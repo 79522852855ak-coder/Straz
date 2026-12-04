@@ -16,8 +16,8 @@ android {
         applicationId = "ru.strazoshop.app"
         minSdk = 29          // Android 10+: сохранение в «Загрузки» без разрешений
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.3.0"
     }
 
     signingConfigs {

@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Стразошоп — схемы</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:StrMont;src:url(fonts/mont.ttf);font-weight:100 900}
+@font-face{font-family:StrPoster;src:url(fonts/poster.ttf);font-weight:900}
+@font-face{font-family:StrSlab;src:url(fonts/slab.ttf);font-weight:100 900}
+@font-face{font-family:StrElegant;src:url(fonts/elegant.ttf);font-weight:400 700;font-style:italic}
+@font-face{font-family:StrFun;src:url(fonts/fun.ttf);font-weight:700}
+@font-face{font-family:StrNarrow;src:url(fonts/narrow.ttf);font-weight:700}
+</style>
 <style>
 /* VOICE: рабочий инструмент мастерицы, спокойный и точный
    IDEA: лист схемы алмазной мозаики с легендой цветов
@@ -18,7 +24,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 StrMont,system-ui,sans-serif;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 input[type=number],input[type=text],input[type=search]{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%}
@@ -52,12 +58,13 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
   <button class="ib" id="bUndo" aria-label="Отменить"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <button class="ib" id="bRedo" aria-label="Повторить"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
   <button class="ib" id="bNew" aria-label="Новая схема из фото"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg></button>
+  <button class="ib" id="bTry" aria-label="Примерить на одежду"><svg class="i" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/></svg></button>
   <button class="ib" id="bExp" aria-label="Сохранить и экспорт"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button>
  </header>
  <main>
   <div id="stage"><canvas id="cv"></canvas>
    <div id="zoomi"><button id="zIn" aria-label="Приблизить"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zOut" aria-label="Отдалить"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zFit" aria-label="Вся схема"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-   <div id="hint"></div><div id="vq"><button data-m="round">Кружки</button><button data-m="crystal">Кристаллы</button></div>
+   <div id="hint"></div><div id="placeBar"><span>Двигайте надпись пальцем</span><button class="btn gh" id="plNo">Отмена</button><button class="btn" id="plOk">Поставить</button></div><div id="vq"><button data-m="round">Кружки</button><button data-m="crystal">Кристаллы</button></div>
   </div>
 <style>
 #tools{display:flex;gap:4px;padding:6px 8px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto;align-items:center}
@@ -76,6 +83,7 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
    <button class="tl" data-t="pick"><svg class="i" viewBox="0 0 24 24"><path d="m3 21 3-1 10-10-2-2L4 18z"/><path d="m14 6 3-3 4 4-3 3"/></svg>Пипетка</button>
    <button class="tl" data-t="swap"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Замена</button>
    <button class="tl" data-t="erase"><svg class="i" viewBox="0 0 24 24"><path d="m7 21-4-4L14 6l6 6-9 9z"/><path d="M7 21h14"/></svg>Ластик</button>
+   <button class="tl" id="bText"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14M12 5v15M9 20h6"/></svg>Текст</button>
    <div class="sz" id="bsz" aria-label="Размер кисти"><button class="on" data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button></div>
    <select id="bslot" aria-label="Каким размером рисует кисть" style="display:none"></select>
    <button id="cur" aria-label="Текущий цвет"><i id="curSw"></i><div><b id="curCode">—</b><span>цвет кисти</span></div></button>
@@ -121,7 +129,7 @@ h3{font-size:13px;margin:4px 0 6px;color:var(--mut);font-weight:700}
     <p class="note">Свою цену для отдельного цвета задайте во вкладке «Цвета»: нажмите на цвет.</p>
     <div id="costList"></div>
    </div>
-   <div class="pv" id="pStock"><div class="tot" id="stTot"></div><div class="acts"><button class="btn sec" id="bAddStock">+ Пакет на склад</button><button class="btn gh" id="bUseStock">Списать на эту схему</button></div><div id="stNeed"></div><div id="stList"></div></div>
+   <div class="pv" id="pStock"><div class="tot" id="stTot"></div><div class="acts"><button class="btn sec" id="bAddStock">+ Пакет на склад</button><button class="btn gh" id="bUseStock">Списать на эту схему</button></div><div id="stNeed"></div><div id="stList"></div><div id="palList"></div></div>
    <div class="pv" id="pView">
     <h3>Отображение</h3>
     <div class="seg" id="segMode"><button class="chip" data-m="round">Кружки</button><button class="chip" data-m="crystal">Кристаллы</button><button class="chip" data-m="sym">Цвет + символ</button><button class="chip" data-m="print">Для печати</button></div>
@@ -172,6 +180,18 @@ input[type=color]{width:44px;height:40px;border:0;background:none;padding:0}
 .sp{width:84px!important;padding:6px 8px!important;font-size:14px!important}
 #bslot{width:auto;margin:0;flex:none;height:44px;max-width:140px}
 .tab{font-size:14px}
+.start{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.card:active{background:var(--acc2)}.card .i{width:32px;height:32px;color:var(--acc)}.card b{display:block;font-size:17px}.card small{color:var(--mut);font-size:13px}
+details#adv{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:8px 0}details#adv summary{font-weight:700;padding:8px 0;cursor:pointer;color:var(--acc)}
+#tryCv{width:100%;height:46vh;border-radius:14px;display:block;touch-action:none;background:#ece9e6}
+#tPrev{width:100%;height:120px;border-radius:12px;display:block;margin:8px 0 0}
+textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
+.stp{display:flex;gap:6px;align-items:center}.stp input{width:80px;text-align:center}.stp .chip{min-width:44px;font-size:20px;padding:0}
+.warn{color:var(--acc);font-weight:600}
+#tCol .sw,#tCol2 .sw,#skSw{width:24px;height:24px;margin-right:8px}
+#placeBar{position:absolute;left:8px;right:8px;bottom:8px;display:none;align-items:center;gap:8px;background:var(--card);padding:8px;border-radius:14px;box-shadow:0 2px 10px #0004;z-index:3}
+#placeBar span{flex:1;font-size:13px;font-weight:600}
 #expImg{max-width:100%;border-radius:8px;border:1px solid var(--line)}
 </style>
 <div class="sheet" id="shNew"><div class="sh">
@@ -194,6 +214,8 @@ input[type=color]{width:44px;height:40px;border:0;background:none;padding:0}
   <div class="fl"><label>Свой размер, мм<input type="number" id="eMM" min="0.5" max="40" step="0.1" inputmode="decimal"></label><label id="lFrom">Ставить от яркости, %<input type="number" id="iFrom" min="0" max="100" step="1" inputmode="numeric"></label></div>
  </div>
  <label class="chk" id="lInv"><input type="checkbox" id="iInv"> Крупные стразы на тёмных местах</label>
+ <div class="rng"><span>Цветов, макс.</span><input type="range" id="iK" min="2" max="80"><output id="oK"></output></div>
+ <details id="adv"><summary>Ещё настройки: построение, палитра, фон, яркость</summary>
  <h3>Построение</h3>
  <div class="seg" id="segLay"><button class="chip" data-l="grid">Сетка</button><button class="chip" data-l="hexh">Соты горизонтальные</button><button class="chip" data-l="hexv">Соты вертикальные</button><button class="chip" data-l="rand">Вразнобой</button></div>
  <div class="fl"><label>Зазор между стразами, мм<input type="number" id="iGap" min="0" max="10" step="0.1" inputmode="decimal"></label><label>Палитра цветов<select id="iPal"><option value="dmc">DMC (алмазная мозаика)</option><option value="cr">Хрусталь (термо-стразы)</option></select></label></div>
@@ -202,10 +224,11 @@ input[type=color]{width:44px;height:40px;border:0;background:none;padding:0}
  <div class="hrow"><span class="lbl">Удалить фон фото</span><div class="seg sm" id="segCut"><button class="chip" data-c="0">Нет</button><button class="chip" data-c="1">Слабо</button><button class="chip" data-c="2">Сильно</button></div></div>
  <div class="rng"><span>Без страз на цвете ткани</span><input type="range" id="iSkip" min="0" max="40"><output id="oSkip"></output></div>
  <h3>Картинка</h3>
- <div class="rng"><span>Цветов, макс.</span><input type="range" id="iK" min="2" max="80"><output id="oK"></output></div>
  <div class="rng"><span>Яркость</span><input type="range" id="iBr" min="-50" max="50"><output id="oBr"></output></div>
  <div class="rng"><span>Контраст</span><input type="range" id="iCt" min="-50" max="50"><output id="oCt"></output></div>
  <div class="rng"><span>Насыщенность</span><input type="range" id="iSt" min="-50" max="50"><output id="oSt"></output></div>
+ <button class="chip" id="bImpAdv" style="margin:4px 0 6px">+ Цвета и цены поставщика из таблицы</button>
+ </details>
  <p class="note" id="gridInfo"></p>
  <button class="btn" id="bGen" style="width:100%">Создать схему</button>
  <div class="prog" id="prog"><i></i></div>
@@ -222,6 +245,65 @@ input[type=color]{width:44px;height:40px;border:0;background:none;padding:0}
   <button class="btn gh" id="cDel">Убрать со схемы</button>
  </div>
  <div class="fl" style="margin-top:12px"><label>Своя цена за 1 страз, ₽<input type="number" id="cPrice" step="0.01" min="0" placeholder="общая" inputmode="decimal"></label></div>
+</div></div>
+
+<div class="sheet" id="shStart"><div class="sh">
+ <div class="shh"><h2>Что будем делать?</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="start">
+  <button class="card" data-go="photo"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><span><b>Картина из фото</b><small>Алмазная мозаика: схема, сколько страз и сколько стоит</small></span></button>
+  <button class="card" data-go="wear"><svg class="i" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/></svg><span><b>Стразы на одежду</b><small>Футболка, худи, штаны, кепка: рисунок в нужном размере и примерка</small></span></button>
+  <button class="card" data-go="text"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14M12 5v15M9 20h6"/></svg><span><b>Надпись стразами</b><small>Любой текст, шрифт и высота букв</small></span></button>
+  <button class="btn gh" data-go="pro" style="width:100%">Все настройки вручную</button>
+ </div>
+</div></div>
+
+<div class="sheet" id="shGarment"><div class="sh">
+ <div class="shh"><h2>На что наносим?</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="seg" id="gmItems"></div>
+ <h3>Цвет ткани</h3><div class="seg" id="gmBg"></div>
+ <p class="note">Дальше выберите фото или рисунок — размер и стразы подберутся под изделие, а потом можно примерить.</p>
+ <button class="btn" id="gmGo" style="width:100%">Выбрать рисунок</button>
+</div></div>
+
+<div class="sheet" id="shTry"><div class="sh">
+ <div class="shh"><h2>Примерка</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="seg" id="tryG"></div>
+ <canvas id="tryCv"></canvas>
+ <p class="note" id="tryInfo"></p>
+ <div class="hrow"><span class="lbl">Ширина рисунка, см</span><div class="stp"><button class="chip" id="tryMinus" aria-label="Меньше">−</button><input type="number" id="tryW" step="0.5" min="1" inputmode="decimal"><button class="chip" id="tryPlus" aria-label="Больше">+</button></div></div>
+ <div class="hrow"><span class="lbl">Размер одежды</span><div class="seg sm" id="trySz"></div></div>
+ <h3>Цвет ткани</h3><div class="seg" id="tryBg"></div>
+ <div class="acts"><button class="btn" id="tryRegen">Сделать схему этого размера</button><button class="btn sec" id="tryPng">Сохранить картинку</button></div>
+ <p class="note">Двигайте рисунок пальцем. Стразы показаны в настоящем размере — на мелкой одежде рисунок займёт больше места.</p>
+</div></div>
+
+<div class="sheet" id="shText"><div class="sh">
+ <div class="shh"><h2>Надпись стразами</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <textarea id="tText" rows="2" placeholder="Ваш текст"></textarea>
+ <canvas id="tPrev"></canvas>
+ <p class="note" id="tInfo"></p>
+ <h3>Шрифт</h3><div class="seg" id="tFont"></div>
+ <div class="hrow"><span class="lbl">Высота букв, см</span><input type="number" id="tH" step="0.5" min="0.5" inputmode="decimal" style="width:90px"></div>
+ <div class="seg" id="tHq"><button class="chip" data-h="2">2</button><button class="chip" data-h="3">3</button><button class="chip" data-h="4">4</button><button class="chip" data-h="6">6</button><button class="chip" data-h="8">8</button><button class="chip" data-h="12">12</button></div>
+ <h3>Как выложить</h3><div class="seg" id="tStyle"><button class="chip" data-s="fill">Сплошь</button><button class="chip" data-s="outline">Только контур</button><button class="chip" data-s="both">Контур другим цветом</button></div>
+ <div class="acts"><button class="btn gh" id="tCol"></button><span id="tCol2w"><button class="btn gh" id="tCol2"></button></span></div>
+ <div id="tNew">
+  <div class="hrow"><h3 style="margin:0">Размер страз</h3><div class="seg sm"><button class="chip" data-u="ss">SS</button><button class="chip" data-u="mm">мм</button></div></div>
+  <div class="seg" id="tSS"></div>
+  <h3>Построение</h3><div class="seg" id="tLay"><button class="chip" data-l="grid">Сетка</button><button class="chip" data-l="hexh">Соты</button><button class="chip" data-l="rand">Вразнобой</button></div>
+  <h3>Цвет ткани</h3><div class="seg" id="tBg"></div>
+ </div>
+ <button class="btn" id="tGo" style="width:100%;margin-top:6px"></button>
+</div></div>
+
+<div class="sheet" id="shImp"><div class="sh">
+ <div class="shh"><h2>Цвета и цены поставщика</h2><button class="ib" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <p class="note">Скопируйте таблицу из Excel или Google Таблиц (или выгрузку магазина) и вставьте сюда. Колонки: артикул, название, цвет (#hex), размер (SS10 или 2,8 мм), цена, штук в упаковке, ссылка — подойдут любые из них, в любом порядке.</p>
+ <div class="fl"><label>Название (магазин)<input type="text" id="impName" placeholder="Например, Ozon — Магазин страз"></label><label>Цена за упаковку из, шт<input type="number" id="impPack" min="0" inputmode="numeric" placeholder="если цена за упаковку"></label></div>
+ <textarea id="impTxt" rows="6" placeholder="Артикул	Название	Цвет	Размер	Цена"></textarea>
+ <div class="acts"><label class="btn gh">Открыть файл CSV<input type="file" id="impFile" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden></label><button class="btn gh" id="impSample">Показать пример</button></div>
+ <div id="impOut"></div>
+ <button class="btn" id="impSave" style="width:100%">Сохранить палитру</button>
 </div></div>
 
 <div class="sheet" id="shStock"><div class="sh">
@@ -272,7 +354,14 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clear
 const CRAW="CRY:Crystal:236,240,246;CAB:Crystal AB:214,222,240;WOP:White Opal:240,238,228;SIL:Silver:192,195,200;GLD:Gold:212,175,55;JET:Jet:18,18,22;BLK:Black Diamond:78,78,88;HEM:Hematite:96,99,108;GRY:Grey:150,150,155;LSI:Light Siam:205,22,45;SIA:Siam:150,10,28;BUR:Burgundy:100,20,38;ROS:Rose:240,120,160;LRO:Light Rose:250,182,202;FUC:Fuchsia:212,30,122;HYA:Hyacinth:232,92,22;SUN:Sun:255,166,0;LTO:Light Topaz:242,188,64;TOP:Topaz:212,124,24;LCT:Light Colorado Topaz:192,132,72;SMT:Smoked Topaz:112,76,42;LPE:Light Peach:250,202,172;SLK:Silk:244,214,196;CIT:Citrine:250,202,42;JON:Jonquil:255,236,122;PER:Peridot:152,202,52;OLI:Olivine:132,142,62;EME:Emerald:0,142,82;ERI:Erinite:42,170,132;AQU:Aquamarine:142,202,232;LSA:Light Sapphire:122,162,222;SAP:Sapphire:22,62,172;CAP:Capri Blue:0,92,162;MON:Montana:52,62,112;TAN:Tanzanite:112,92,172;LAM:Light Amethyst:192,152,212;AME:Amethyst:122,52,142;PUR:Purple Velvet:72,32,72";
 const CR=CRAW.split(';').map(s=>{const[c,n,v]=s.split(':');const[r,g,b]=v.split(',').map(Number);return{code:c,name:n,r,g,b,L:lab(r,g,b)}});
 DMC.forEach(d=>d.name='DMC '+d.code);
-const PALS={dmc:DMC,cr:CR},PBY={dmc:DBY,cr:{}};CR.forEach(d=>PBY.cr[d.code]=d);
+const PALS={dmc:DMC,cr:CR},PBY={dmc:DBY,cr:{}},PNAME={dmc:'DMC (алмазная мозаика)',cr:'Хрусталь (термо-стразы)'};CR.forEach(d=>PBY.cr[d.code]=d);
+// свои палитры поставщиков (артикулы, цены, ссылки)
+let UPALS=[];
+function regPals(){try{UPALS=JSON.parse(localStorage.getItem('strazo.pals'))||[]}catch(e){UPALS=[]}
+ for(const k of Object.keys(PALS))if(k[0]==='u'){delete PALS[k];delete PBY[k];delete PNAME[k]}
+ for(const p of UPALS){PALS[p.id]=p.items.map(it=>({...it,L:lab(it.r,it.g,it.b)}));PBY[p.id]={};PALS[p.id].forEach(d=>PBY[p.id][d.code]=d);PNAME[p.id]=p.name}}
+regPals();
+const palOpts=sel=>Object.keys(PALS).map(k=>`<option value="${k}"${k===sel?' selected':''}>${esc(k[0]==='u'?'Поставщик: '+PNAME[k]:PNAME[k])}</option>`).join('');
 
 // ===== размеры и формы страз =====
 const SS=[['SS3',1.4],['SS4',1.6],['SS5',1.8],['SS6',2],['SS7',2.2],['SS8',2.4],['SS9',2.6],['SS10',2.8],['SS12',3],['SS16',4],['SS20',4.8],['SS30',6.4],['SS34',7.1],['SS40',8.5],['SS48',11]];
@@ -300,9 +389,9 @@ let slotSel=0,photo=null;
 let tool='pan',bsize=1,bslot=-1,brushCode=null,mode='round',showOrig=false,showGrid=true,hl=-1;
 let undo=[],redo=[];
 let counts=[],cs=[]; // cs[цвет][размер]
-const curPal=()=>P&&P.pal==='cr'?'cr':'dmc';
-const byCode=(code,pal)=>PBY[pal||curPal()][code];
-const cname=(code,pal)=>{pal=pal||curPal();const d=PBY[pal][code];return pal==='cr'?(d?d.name:code):'DMC '+code};
+const curPal=()=>P&&PALS[P.pal]?P.pal:'dmc';
+const byCode=(code,pal)=>(PBY[pal||curPal()]||{})[code];
+const cname=(code,pal)=>{pal=pal||curPal();if(pal==='dmc')return'DMC '+code;const d=(PBY[pal]||{})[code];return d?d.name+(pal[0]==='u'&&d.code!==d.name?' · '+d.code:''):code};
 const lbl=c=>cname(c.code);
 const slotsOf=o=>o.multi?o.mslots:o.slots;
 
@@ -380,7 +469,7 @@ async function generate(img,opt,onp){
  for(let i=0;i<n;i++){if(empty[i]){cells[i]=EMPTY;continue}const p=[L[i*3],L[i*3+1],L[i*3+2]];let b=0,bd=1e18;for(let k=0;k<chosen.length;k++){const dd=d2(p,chosen[k].L);if(dd<bd){bd=dd;b=k}}cells[i]=b}
  onp(.9);
  return{cols,rows,w:opt.w,h:opt.h,layout:opt.layout,pitch,gap,slots,multi,sz,pal:opt.pal,bg:opt.bg,cells,
-  colors:chosen.map((c,i)=>({code:c.code,r:c.r,g:c.g,b:c.b,sym:SYM[i%SYM.length],price:null})),src:sc.toDataURL('image/png'),
+  colors:chosen.map((c,i)=>({code:c.code,r:c.r,g:c.g,b:c.b,sym:SYM[i%SYM.length],price:c.price>0?+c.price:null})),src:sc.toDataURL('image/png'),
   price:P?P.price:0.05,spare:P?P.spare:10,bag:P?P.bag:1000,extra:P?P.extra:0};
 }
 
@@ -431,9 +520,9 @@ function drawStone(x,sl,c,X,Y,R,md,rot){const sh=slotShape(sl);
  if(rot)x.restore()}
 function visRange(ox,oy,s,vw,vh){let a=-ox/s,b=(vw-ox)/s,c=-oy/s,d=(vh-oy)/s;if(P.layout==='hexh'){c/=HX;d/=HX}else if(P.layout==='hexv'){a/=HX;b/=HX}
  return[Math.max(0,Math.floor(a)-2),Math.max(0,Math.floor(c)-2),Math.min(P.cols,Math.ceil(b)+2),Math.min(P.rows,Math.ceil(d)+2)]}
-function drawScene(x,s,ox,oy,vw,vh,md,exp){
+function drawScene(x,s,ox,oy,vw,vh,md,exp,noBg){
  const[ew,eh]=ext(),light=md==='sym'||md==='print',grid=P.layout==='grid'&&!P.multi;
- x.fillStyle=light?'#fff':P.bg;x.fillRect(ox,oy,ew*s,eh*s);
+ if(!noBg){x.fillStyle=light?'#fff':P.bg;x.fillRect(ox,oy,ew*s,eh*s)}
  const[x0,y0,x1,y1]=visRange(ox,oy,s,vw,vh),vis=Math.max(0,x1-x0)*Math.max(0,y1-y0);
  if(!exp&&P.layout==='grid'&&!P.multi&&(s<4||vis>90000)){if(dirty||!bmp)buildBmp(md);x.imageSmoothingEnabled=false;x.drawImage(bmp,ox,oy,ew*s,eh*s);return}
  const tiny=s<3.5,cr=md==='crystal'&&(exp||vis<9000),shrink=P.gap>0||P.layout!=='grid'||P.multi?1:.94;
@@ -457,6 +546,7 @@ function draw(){
  if(showOrig&&srcImg){cx.globalAlpha=.5;cx.imageSmoothingEnabled=true;cx.drawImage(srcImg,V.x,V.y,ew*s,eh*s);cx.globalAlpha=1}
  if(showGrid&&s*10>=24){cx.strokeStyle='rgba(194,24,91,.75)';cx.lineWidth=1.2;cx.beginPath();for(let x=0;x<=ew;x+=10){cx.moveTo(V.x+x*s,V.y);cx.lineTo(V.x+x*s,V.y+eh*s)}for(let y=0;y<=eh;y+=10){cx.moveTo(V.x,V.y+y*s);cx.lineTo(V.x+ew*s,V.y+y*s)}cx.stroke()}
  cx.strokeStyle='rgba(0,0,0,.4)';cx.lineWidth=1;cx.strokeRect(V.x,V.y,ew*s,eh*s);
+ if(window.drawPending)drawPending(cx);
  $('hint').textContent=`${fmt(totalStones())} страз · ${P.cols}×${P.rows}`;
 }
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
@@ -468,6 +558,7 @@ function zoomAt(f,mx,my){const ns=Math.max(.5,Math.min(80,V.s*f));V.x=mx-(mx-V.x
 cv.addEventListener('pointerdown',e=>{if(!P)return;cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptr.size===2){if(gest&&gest.t==='paint')endStroke();const[a,b]=[...ptr.values()];gest={t:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,v:{...V}};return}
  if(ptr.size>2)return;
+ if(tool==='place'){gest={t:'drag',x:e.clientX,y:e.clientY};return}
  const c=cellAt(e);
  if(tool==='pan'||e.button===1||!c){gest={t:'pan',x:e.clientX,y:e.clientY};return}
  const v=P.cells[c[1]*P.cols+c[0]];
@@ -480,6 +571,7 @@ cv.addEventListener('pointerdown',e=>{if(!P)return;cv.setPointerCapture(e.pointe
 cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!gest)return;
  const r=cv.getBoundingClientRect();
  if(gest.t==='pinch'&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,g=gest,ns=Math.max(.5,Math.min(80,g.v.s*d/g.d));const wx=(g.mx-r.left-g.v.x)/g.v.s,wy=(g.my-r.top-g.v.y)/g.v.s;V.s=ns;V.x=mx-r.left-wx*ns;V.y=my-r.top-wy*ns;req()}
+ else if(gest.t==='drag'){window.dragPending&&dragPending((e.clientX-gest.x)/V.s,(e.clientY-gest.y)/V.s);gest.x=e.clientX;gest.y=e.clientY;req()}
  else if(gest.t==='pan'){V.x+=e.clientX-gest.x;V.y+=e.clientY-gest.y;gest.x=e.clientX;gest.y=e.clientY;req()}
  else if(gest.t==='paint'){const c=cellAt(e);if(!c||!lastCell)return;let[x0,y0]=lastCell;const[x1,y1]=c,dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let er=dx+dy;for(;;){paint(x0,y0);if(x0===x1&&y0===y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}lastCell=c;req()}
 });
@@ -523,7 +615,8 @@ function renderPanels(){
  const bs=$('bslot');bs.style.display=P.slots.length>1?'':'none';if(P.slots.length>1)bs.innerHTML='<option value="-1">Размер: как был</option>'+P.slots.map((s,i)=>`<option value="${i}"${i===bslot?' selected':''}>${esc(sizeTxt(s.mm))}</option>`).join('');
  bgUI();renderStock();
 }
-function changed(){compact();dirty=true;req();renderPanels();curUI();save()}
+let ver=0;
+function changed(){ver++;compact();dirty=true;req();renderPanels();curUI();save()}
 $('legend').onclick=e=>{const b=e.target.closest('.row');if(b)openCol(+b.dataset.i)};
 [['iPrice','price'],['iSpare','spare'],['iBag','bag'],['iExtra','extra']].forEach(([id,k])=>$(id).addEventListener('input',e=>{P[k]=e.target.value===''?0:+e.target.value;renderPanels();save()}));
 $('costList').addEventListener('input',e=>{const t=e.target.closest('.sp');if(!t)return;P.slots[+t.dataset.si].price=t.value===''?null:+t.value;renderPanels();save()});
@@ -558,13 +651,13 @@ $('cDel').onclick=()=>{pushUndo();for(let k=0;k<P.cells.length;k++)if(P.cells[k]
 $('cPrice').addEventListener('input',e=>{P.colors[colI].price=e.target.value===''?null:+e.target.value;renderPanels();save()});
 
 let pickCb=null,pickRef=null,pickOnly=false,pickPal='dmc';
-function openPick(t,ref,cb,only,pal){pickCb=cb;pickRef=ref;pickOnly=!!only;pickPal=pal||curPal();$('pkTtl').textContent=t;$('pkQ').value='';$('pkQ').placeholder=pickPal==='cr'?'Название, например Siam':'Номер DMC, например 310';$('pkQ').style.display=only?'none':'';renderPick();open('shPick')}
+function openPick(t,ref,cb,only,pal){pickCb=cb;pickRef=ref;pickOnly=!!only;pickPal=pal||curPal();$('pkTtl').textContent=t;$('pkQ').value='';$('pkQ').placeholder=pickPal==='dmc'?'Номер DMC, например 310':'Название или артикул';$('pkQ').style.display=only?'none':'';renderPick();open('shPick')}
 function renderPick(){const q=$('pkQ').value.trim().toLowerCase(),BY=PBY[pickPal];let list=pickOnly?P.colors.filter(c=>!pickRef||c.code!==pickRef.code).map(c=>BY[c.code]).filter(Boolean):PALS[pickPal].slice();
  if(q)list=list.filter(d=>d.code.toLowerCase().startsWith(q)||d.name.toLowerCase().includes(q));
  if(pickRef){const L=lab(pickRef.r,pickRef.g,pickRef.b);list.sort((a,b)=>d2(a.L,L)-d2(b.L,L))}
  const inP=new Set(P&&pickPal===curPal()?P.colors.map(c=>c.code):[]);
- $('pkNote').textContent=pickOnly?'Цвета этой схемы, ближайшие сверху':pickRef?'Сверху — самые похожие оттенки. Точкой отмечены цвета, которые уже есть в схеме':(pickPal==='cr'?'Цвета «Хрусталь». ':'Все цвета DMC. ')+'Точкой отмечены цвета, которые уже есть в схеме';
- $('pkGrid').innerHTML=list.slice(0,q?200:500).map(d=>`<button class="dm" data-c="${esc(d.code)}"><i style="background:${rgb(d)}"></i>${esc(pickPal==='cr'?d.name:d.code)}${inP.has(d.code)?' •':''}</button>`).join('')||'<p class="note">Ничего не найдено</p>'}
+ $('pkNote').textContent=pickOnly?'Цвета этой схемы, ближайшие сверху':pickRef?'Сверху — самые похожие оттенки. Точкой отмечены цвета, которые уже есть в схеме':(pickPal==='dmc'?'Все цвета DMC. ':'Цвета палитры «'+PNAME[pickPal]+'». ')+'Точкой отмечены цвета, которые уже есть в схеме';
+ $('pkGrid').innerHTML=list.slice(0,q?200:500).map(d=>`<button class="dm" data-c="${esc(d.code)}"><i style="background:${rgb(d)}"></i>${esc(pickPal==='dmc'?d.code:d.name)}${inP.has(d.code)?' •':''}</button>`).join('')||'<p class="note">Ничего не найдено</p>'}
 $('pkQ').addEventListener('input',renderPick);
 $('pkGrid').onclick=e=>{const b=e.target.closest('.dm');if(!b)return;close('shPick');pickCb&&pickCb(b.dataset.c)};
 
@@ -597,7 +690,7 @@ function newUI(){
   if(document.activeElement!==$('iFrom'))$('iFrom').value=sl[slotSel].from||0;$('iInv').checked=!!S.inv}
  edUI('e',sl[slotSel],newUI);
  document.querySelectorAll('#segLay .chip').forEach(b=>b.classList.toggle('on',b.dataset.l===S.layout));
- if(document.activeElement!==$('iGap'))$('iGap').value=S.gap;$('iPal').value=S.pal;
+ if(document.activeElement!==$('iGap'))$('iGap').value=S.gap;if(!PALS[S.pal])S.pal='dmc';$('iPal').innerHTML=palOpts(S.pal);
  $('segBg').innerHTML=bgChips(S.bg)+`<input type="color" id="iBg" value="${S.bg}" aria-label="Свой цвет ткани">`;$('iBg').oninput=e=>{S.bg=e.target.value};
  document.querySelectorAll('#segCut .chip').forEach(b=>b.classList.toggle('on',+b.dataset.c===(+S.cut||0)));
  RNG.forEach(([i,o,k])=>{$(i).value=S[k]||0;$(o).textContent=S[k]||0});
@@ -622,10 +715,10 @@ $('segCut').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.cut=+b.
 RNG.forEach(([i,o,k])=>$(i).addEventListener('input',e=>{S[k]=+e.target.value;$(o).textContent=S[k]}));
 function setPhoto(img){photo=img;$('phBox').innerHTML='';const t=document.createElement('img');t.src=img.src||img.toDataURL();t.alt='Выбранное фото';$('phBox').appendChild(t);newUI()}
 $('iFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{// уменьшаем крупные фото
- const m=1600,s=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const im=new Image();im.onload=()=>setPhoto(im);im.src=c.toDataURL('image/jpeg',.88);URL.revokeObjectURL(img.src)};img.onerror=()=>toast('Не удалось открыть это фото');img.src=URL.createObjectURL(f)};
-$('bNew').onclick=()=>{newUI();open('shNew')};
+ const m=1600,s=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const im=new Image();im.onload=()=>setPhoto(im);im.src=c.toDataURL('image/jpeg',.88);URL.revokeObjectURL(img.src)};img.onerror=()=>toast('Не удалось открыть это фото');img.src=URL.createObjectURL(f);e.target.value=''};
+$('bNew').onclick=()=>open('shStart');
 $('bGen').onclick=async()=>{if(!photo)return toast('Выберите фото');const pr=$('prog'),bar=pr.firstElementChild;pr.style.display='block';$('bGen').disabled=true;
- try{const np=await generate(photo,S,p=>bar.style.width=p*100+'%');const oldPal=P&&P.pal;P=norm(np);P.photo=photo.src;undo=[];redo=[];bslot=-1;if(oldPal!==P.pal)brushCode=null;await loadSrc();if(P.layout==='grid'&&!P.multi)cleanup();hl=-1;changed();fit();close('shNew');toast(`Готово: ${fmt(totalStones())} страз, ${P.colors.length} цветов`)}
+ try{const np=await generate(photo,S,p=>bar.style.width=p*100+'%');const oldPal=P&&P.pal;P=norm(np);P.photo=photo.src;undo=[];redo=[];bslot=-1;if(oldPal!==P.pal)brushCode=null;await loadSrc();if(P.layout==='grid'&&!P.multi)cleanup();hl=-1;changed();fit();close('shNew');toast(`Готово: ${fmt(totalStones())} страз, ${P.colors.length} цветов`);if(window.afterGen)afterGen()}
  catch(err){toast('Ошибка: '+err.message)}finally{pr.style.display='none';bar.style.width=0;$('bGen').disabled=false}};
 function loadSrc(){return new Promise(r=>{if(!P||!P.src){srcImg=null;return r()}const i=new Image();i.onload=()=>{srcImg=i;r()};i.onerror=()=>r();i.src=P.src})}
 
@@ -645,7 +738,7 @@ function renderStock(){
 }
 let SK=null,skArm=0,useArm=0;
 function openStock(a){const s0=P?P.slots[0]:{kind:'rd',mm:2.8};SK=a?{...a}:{id:Date.now().toString(36),pal:curPal(),code:null,kind:s0.kind,shape:s0.shape,mm:s0.mm,qty:1440,paid:'',date:new Date().toLocaleDateString('ru-RU')};SK._new=!a;skArm=0;skUI();open('shStock')}
-function skUI(){document.querySelectorAll('#skPal .chip').forEach(b=>b.classList.toggle('on',b.dataset.p===SK.pal));const d=SK.code&&byCode(SK.code,SK.pal);
+function skUI(){if(!PALS[SK.pal])SK.pal='dmc';$('skPal').innerHTML=Object.keys(PALS).map(k=>`<button class="chip${k===SK.pal?' on':''}" data-p="${k}">${esc(k==='dmc'?'DMC':k==='cr'?'Хрусталь':PNAME[k])}</button>`).join('');const d=SK.code&&byCode(SK.code,SK.pal);
  $('skSw').style.background=d?rgb(d):'var(--line)';$('skColT').textContent=d?cname(SK.code,SK.pal):'Выбрать цвет';edUI('sk',SK,skUI);
  [['skQty','qty'],['skPaid','paid'],['skDate','date']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=SK[k]??''});
  $('skDel').style.display=SK._new?'none':'';$('skDel').textContent='Удалить';$('skTtl').textContent=SK._new?'Новый пакет':'Пакет на складе'}
@@ -694,7 +787,7 @@ function exportCanvas(kind){
  if(kind==='scheme'){x.font=`600 ${F}px Manrope,sans-serif`;const q=F*1.5;it.forEach(([ci,si,n],j)=>{const cl=P.colors[ci],sl=P.slots[si],cx0=m+(j%per)*colW,cy0=ly+F*3+Math.floor(j/per)*lh;x.fillStyle=rgb(cl);x.fillRect(cx0,cy0-q/2,q,q);x.strokeStyle='#999';x.lineWidth=1;x.strokeRect(cx0,cy0-q/2,q,q);x.fillStyle=txtOn(cl);x.textAlign='center';x.fillText(cl.sym,cx0+q/2,cy0+1);x.textAlign='left';x.fillStyle='#111';x.fillText(`${lbl(cl)}${P.slots.length>1?' · '+sizeTxt(sl.mm):''} — ${fmt(need(n))} шт`,cx0+q+F*.5,cy0+1)})}
  return c;
 }
-function csv(){let s='Символ;Цвет;Размер;Вид;Количество;С запасом;Цена за шт;Сумма\n',t=0;items().forEach(([ci,si,n])=>{const c=P.colors[ci],sl=P.slots[si],nd=need(n),p=priceCS(ci,si);t+=nd*p;s+=`${c.sym};${lbl(c)};${sizeTxt(sl.mm)};${slotTxt(sl)};${n};${nd};${String(p).replace('.',',')};${(nd*p).toFixed(2).replace('.',',')}\n`});s+=`;;;;;;Итого;${t.toFixed(2).replace('.',',')}\n`;return s}
+function csv(){let s='Символ;Цвет;Размер;Вид;Количество;С запасом;Цена за шт;Сумма;Ссылка\n',t=0;items().forEach(([ci,si,n])=>{const c=P.colors[ci],sl=P.slots[si],nd=need(n),p=priceCS(ci,si),u=(byCode(c.code)||{}).url||'';t+=nd*p;s+=`${c.sym};${lbl(c)};${sizeTxt(sl.mm)};${slotTxt(sl)};${n};${nd};${String(p).replace('.',',')};${(nd*p).toFixed(2).replace('.',',')};${u}\n`});s+=`;;;;;;Итого;${t.toFixed(2).replace('.',',')};\n`;return s}
 function listText(){return items().map(([ci,si,n])=>{const c=P.colors[ci];return`${c.sym}  ${lbl(c)}${P.slots.length>1?' · '+sizeTxt(P.slots[si].mm):''} — ${need(n)} шт`}).join('\n')}
 $('bExp').onclick=()=>{$('expOut').innerHTML='';open('shExp')};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const k=b.dataset.x,out=$('expOut');
@@ -704,6 +797,180 @@ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const k=b.d
  const c=exportCanvas(k==='scheme'?'scheme':'preview');
  c.toBlob(async bl=>{if(d){try{await d.save({filename:`${name}-${k==='scheme'?'shema':'prevyu'}.png`,data:bl});toast('Файл сохранён');return}catch(e){if(e.code==='declined')return}}
   const u=URL.createObjectURL(bl);out.innerHTML=`<p class="note">Нажмите и удерживайте картинку, чтобы сохранить её.</p><img id="expImg" alt="Схема" src="${u}">`},'image/png')});
+
+// ===== стартовый экран: три понятных пути =====
+let wearFlow=false;
+const PRESET={
+ photo:{multi:false,slots:[{kind:'sq',mm:2.5}],layout:'grid',gap:0,pal:'dmc',bg:'#2b292c',skip:0,cut:0,k:30,w:30,h:40},
+ wear:{multi:false,slots:[{kind:'rd',mm:2.8}],layout:'hexh',gap:0.2,pal:'cr',skip:12,cut:1,k:6}};
+$('shStart').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;close('shStart');
+ if(g==='photo'){wearFlow=false;S={...S,...PRESET.photo};$('adv').open=false;newUI();open('shNew')}
+ else if(g==='wear'){wearFlow=true;openGarment()}
+ else if(g==='text'){openText(true)}
+ else{wearFlow=false;$('adv').open=true;newUI();open('shNew')}});
+
+// ===== изделия для примерки (размеры в см, размер M) =====
+const GARM={
+ tee:{t:'Футболка',w:72,h:76,area:[0,9,26,30],path(x,k,o){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.moveTo(...p(-9,0));x.quadraticCurveTo(...p(0,9),...p(9,0));[[23,3],[35,16],[28,22],[26,20],[26,72],[-26,72],[-26,20],[-28,22],[-35,16],[-23,3]].forEach(q=>x.lineTo(...p(...q)));x.closePath()}},
+ hoodie:{t:'Худи',w:76,h:92,area:[0,12,24,22],path(x,k,o){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.moveTo(...p(-10,1));x.bezierCurveTo(...p(-16,-12),...p(-8,-20),...p(0,-20));x.bezierCurveTo(...p(8,-20),...p(16,-12),...p(10,1));[[25,4],[37,44],[30,46],[27,24],[27,70],[-27,70],[-27,24],[-30,46],[-37,44],[-25,4]].forEach(q=>x.lineTo(...p(...q)));x.closePath()},
+  extra(x,k,o,dark){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.strokeStyle=dark;x.lineWidth=Math.max(1,k*.35);x.beginPath();x.moveTo(...p(-12,48));x.lineTo(...p(12,48));x.lineTo(...p(15,62));x.lineTo(...p(-15,62));x.closePath();x.stroke();x.beginPath();x.moveTo(...p(-5,2));x.lineTo(...p(-5,14));x.moveTo(...p(5,2));x.lineTo(...p(5,14));x.stroke()}},
+ sweat:{t:'Свитшот',w:76,h:72,area:[0,9,26,28],path(x,k,o){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.moveTo(...p(-9,0));x.quadraticCurveTo(...p(0,7),...p(9,0));[[25,4],[37,44],[30,46],[27,24],[27,68],[-27,68],[-27,24],[-30,46],[-37,44],[-25,4]].forEach(q=>x.lineTo(...p(...q)));x.closePath()}},
+ pants:{t:'Штаны',w:48,h:104,area:[-11,14,12,30],path(x,k,o){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.moveTo(...p(-21,0));[[21,0],[23,32],[20,102],[3,102],[0,32],[-3,102],[-20,102],[-23,32]].forEach(q=>x.lineTo(...p(...q)));x.closePath()},
+  extra(x,k,o,dark){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.strokeStyle=dark;x.lineWidth=Math.max(1,k*.3);x.beginPath();x.moveTo(...p(-21,5));x.lineTo(...p(21,5));x.moveTo(...p(0,5));x.lineTo(...p(0,24));x.stroke()}},
+ cap:{t:'Кепка',w:30,h:22,area:[0,3,13,8],path(x,k,o){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.moveTo(...p(-12,14));x.bezierCurveTo(...p(-12,-2),...p(12,-2),...p(12,14));x.quadraticCurveTo(...p(15,19),...p(0,20));x.quadraticCurveTo(...p(-15,19),...p(-12,14));x.closePath()},
+  extra(x,k,o,dark){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.strokeStyle=dark;x.lineWidth=Math.max(1,k*.3);x.beginPath();x.moveTo(...p(-12,14));x.quadraticCurveTo(...p(0,17),...p(12,14));x.stroke()}},
+ bag:{t:'Сумка',w:42,h:66,area:[0,26,28,28],path(x,k,o){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.moveTo(...p(-19,22));[[19,22],[20,64],[-20,64]].forEach(q=>x.lineTo(...p(...q)));x.closePath()},
+  extra(x,k,o,dark,fill){const p=(X,Y)=>[o[0]+X*k,o[1]+Y*k];x.strokeStyle=fill;x.lineWidth=Math.max(2,k*2.2);x.beginPath();x.moveTo(...p(-11,22));x.bezierCurveTo(...p(-11,2),...p(11,2),...p(11,22));x.stroke()}}};
+const GSIZE={S:.94,M:1,L:1.06,XL:1.12};
+let TRY={g:'tee',sz:'M',x:null,y:null,tw:null};
+function garmChips(){return Object.entries(GARM).map(([k,g])=>`<button class="chip${TRY.g===k?' on':''}" data-g="${k}">${g.t}</button>`).join('')}
+function openGarment(){$('gmItems').innerHTML=garmChips();$('gmBg').innerHTML=bgChips(S.bg);open('shGarment')}
+$('gmItems').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;TRY.g=b.dataset.g;$('gmItems').innerHTML=garmChips()};
+$('gmBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;S.bg=b.dataset.bg;$('gmBg').innerHTML=bgChips(S.bg)};
+$('gmGo').onclick=()=>{const a=GARM[TRY.g].area,bg=S.bg;S={...S,...PRESET.wear,bg,w:a[2],h:a[3]};TRY.x=null;TRY.tw=null;$('adv').open=false;close('shGarment');newUI();open('shNew');toast('Выберите фото или рисунок')};
+window.afterGen=()=>{if(wearFlow){wearFlow=false;TRY.x=null;TRY.tw=null;openTry()}};
+
+// ===== примерка =====
+let tryImg=null,tryVer=-1,tryG=null;
+const tc=$('tryCv'),tx=tc.getContext('2d');
+function designImg(){if(tryImg&&tryVer===ver+':'+P.bg)return tryImg;const[ew,eh]=ext(),k=Math.max(2,Math.min(14,1800/Math.max(ew,eh))),c=document.createElement('canvas');c.width=Math.ceil(ew*k);c.height=Math.ceil(eh*k);drawScene(c.getContext('2d'),k,0,0,c.width,c.height,'crystal',true,true);tryImg=c;tryVer=ver+':'+P.bg;return c}
+function tryLayout(){const g=GARM[TRY.g],f=GSIZE[TRY.sz],W=tc.clientWidth,H=tc.clientHeight,top=TRY.g==='hoodie'?-20:0,gh=(g.h+(top<0?20:0))*f,k=Math.min(W/(g.w*f*1.1),H/(gh*1.08));return{g,f,k,ox:W/2,oy:(H-gh*k)/2-top*f*k}}
+function drawTry(){if(!P)return;const d=window.devicePixelRatio||1;tc.width=tc.clientWidth*d;tc.height=tc.clientHeight*d;tx.setTransform(d,0,0,d,0,0);
+ const W=tc.clientWidth,H=tc.clientHeight;tx.fillStyle='#ece9e6';tx.fillRect(0,0,W,H);
+ const{g,f,k,ox,oy}=tryLayout(),kk=k*f,o=[ox,oy],fill=hex2(P.bg),dark=mix(fill,0,.35),[wc,hc]=cmWH();
+ if(TRY.tw==null)TRY.tw=Math.min(wc,g.area[2]*1.4);const tw=TRY.tw,th=tw*hc/wc;
+ if(TRY.x==null){TRY.x=g.area[0];TRY.y=g.area[1]}
+ tx.save();tx.beginPath();g.path(tx,kk,o);const gr=tx.createLinearGradient(ox-g.w*kk/2,0,ox+g.w*kk/2,0);gr.addColorStop(0,mix(fill,0,.12));gr.addColorStop(.45,rgb(fill));gr.addColorStop(1,mix(fill,0,.18));tx.fillStyle=gr;tx.shadowColor='rgba(0,0,0,.25)';tx.shadowBlur=14;tx.shadowOffsetY=4;tx.fill();tx.restore();
+ tx.strokeStyle=dark;tx.lineWidth=1.2;tx.beginPath();g.path(tx,kk,o);tx.stroke();
+ if(g.extra)g.extra(tx,kk,o,dark,mix(fill,0,.1));
+ // рисунок в реальном размере (размер страз не зависит от размера одежды)
+ tx.save();tx.beginPath();g.path(tx,kk,o);tx.clip();
+ const im=designImg(),dx=ox+(TRY.x-tw/2)*k,dy=oy+TRY.y*k;tx.imageSmoothingEnabled=true;tx.drawImage(im,dx,dy,tw*k,th*k);tx.restore();
+ tryG={dx,dy,dw:tw*k,dh:th*k,k};
+ const sc=tw/wc,n=Math.round(totalStones()*sc*sc);let cost=0;P.colors.forEach((c,i)=>cost+=costOf(i));cost*=sc*sc;
+ $('tryInfo').innerHTML=`Рисунок <b>${num(tw)}×${num(th)} см</b> · ≈ ${fmt(n)} страз · ≈ ${rub(cost)}${Math.abs(sc-1)>.03?'<br><span class="warn">Схема сделана на '+num(wc)+'×'+num(hc)+' см — нажмите «Сделать схему этого размера», чтобы пересчитать точно</span>':''}`;
+ if(document.activeElement!==$('tryW'))$('tryW').value=+tw.toFixed(1);
+ $('tryRegen').style.display=Math.abs(sc-1)>.03&&photo?'':'none'}
+function openTry(){if(!P)return toast('Сначала сделайте схему');$('tryG').innerHTML=garmChips();$('trySz').innerHTML=Object.keys(GSIZE).map(s=>`<button class="chip${TRY.sz===s?' on':''}" data-s="${s}">${s}</button>`).join('');$('tryBg').innerHTML=bgChips(P.bg);open('shTry');requestAnimationFrame(drawTry)}
+$('bTry').onclick=openTry;
+$('tryG').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;TRY.g=b.dataset.g;TRY.x=null;$('tryG').innerHTML=garmChips();drawTry()};
+$('trySz').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;TRY.sz=b.dataset.s;$('trySz').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));drawTry()};
+$('tryBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;P.bg=b.dataset.bg;$('tryBg').innerHTML=bgChips(P.bg);dirty=true;req();save();bgUI();drawTry()};
+$('tryW').oninput=e=>{const v=+String(e.target.value).replace(',','.');if(v>=1&&v<=200){TRY.tw=v;drawTry()}};
+$('tryMinus').onclick=()=>{TRY.tw=Math.max(2,Math.round((TRY.tw-1)*2)/2);drawTry()};$('tryPlus').onclick=()=>{TRY.tw=Math.min(200,Math.round((TRY.tw+1)*2)/2);drawTry()};
+let tdrag=null;
+tc.addEventListener('pointerdown',e=>{tc.setPointerCapture(e.pointerId);tdrag={x:e.clientX,y:e.clientY}});
+tc.addEventListener('pointermove',e=>{if(!tdrag||!tryG)return;TRY.x+=(e.clientX-tdrag.x)/tryG.k;TRY.y+=(e.clientY-tdrag.y)/tryG.k;tdrag={x:e.clientX,y:e.clientY};drawTry()});
+tc.addEventListener('pointerup',()=>tdrag=null);tc.addEventListener('pointercancel',()=>tdrag=null);
+$('tryRegen').onclick=async()=>{if(!photo)return;const[wc,hc]=cmWH(),tw=TRY.tw,th=tw*hc/wc;const o={...S,w:Math.round(tw*10)/10,h:Math.round(th*10)/10,layout:P.layout,gap:P.gap,multi:P.multi,pal:P.pal,bg:P.bg};if(P.multi)o.mslots=P.slots.map(s=>({...s}));else o.slots=[{...P.slots[0]}];
+ $('tryRegen').disabled=true;toast('Пересчитываю схему…');try{const np=await generate(photo,o,()=>{});S={...S,w:o.w,h:o.h};const keep={price:P.price,spare:P.spare,bag:P.bag,extra:P.extra};P=norm(np);Object.assign(P,keep);P.photo=photo.src;undo=[];redo=[];await loadSrc();changed();fit();TRY.tw=null;drawTry();toast('Схема пересчитана под '+num(o.w)+'×'+num(o.h)+' см')}catch(err){toast('Ошибка: '+err.message)}finally{$('tryRegen').disabled=false}};
+$('tryPng').onclick=async()=>{const c=document.createElement('canvas'),d=2;c.width=tc.clientWidth*d;c.height=tc.clientHeight*d;c.getContext('2d').drawImage(tc,0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/png'));const dd=await getDl();if(dd){try{await dd.save({filename:`primerka-${TRY.g}.png`,data:bl});toast('Картинка сохранена')}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`primerka-${TRY.g}.png`;a.click()}};
+new ResizeObserver(()=>{if($('shTry').classList.contains('on'))drawTry()}).observe(tc);
+
+// ===== надписи стразами =====
+const FONTS=[['mont','StrMont','Жирный',800,'normal'],['poster','StrPoster','Плакатный',900,'normal'],['slab','StrSlab','С засечками',800,'normal'],['elegant','StrElegant','Изящный',600,'italic'],['fun','StrFun','Весёлый',700,'normal'],['narrow','StrNarrow','Узкий',700,'normal']];
+let T={text:'Привет',font:'mont',h:4,style:'fill',code:null,code2:null,newProj:false,mm:2.8,layout:'hexh',bg:'#1a1a1a'},pending=null;
+const fontOf=id=>FONTS.find(f=>f[0]===id)||FONTS[0];
+function textMask(pitch){const lines=T.text.split('\n').map(l=>l.replace(/\s+$/,'')).filter(l=>l.length);if(!lines.length)return null;
+ const pxu=8,hu=T.h*10/pitch,fs=Math.max(6,hu*pxu/0.72),f=fontOf(T.font),font=`${f[4]} ${f[3]} ${fs}px ${f[1]},sans-serif`;
+ const m=document.createElement('canvas').getContext('2d');m.font=font;const lw=Math.max(...lines.map(l=>m.measureText(l).width)),lh=fs*1.18;
+ const c=document.createElement('canvas');c.width=Math.ceil(lw+fs*.3);c.height=Math.ceil(lh*lines.length+fs*.1);const x=c.getContext('2d');x.font=font;x.fillStyle='#000';x.textAlign='center';x.textBaseline='middle';
+ lines.forEach((l,i)=>x.fillText(l,c.width/2,lh*(i+.5)+fs*.05));
+ return{w:c.width/pxu,h:c.height/pxu,pxu,a:x.getImageData(0,0,c.width,c.height).data,cw:c.width,ch:c.height,hu}}
+function cellsIn(x0,y0,x1,y1){let a=x0,b=x1,c=y0,d=y1;if(P.layout==='hexh'){c/=HX;d/=HX}else if(P.layout==='hexv'){a/=HX;b/=HX}const r=[];
+ for(let y=Math.max(0,Math.floor(c)-1);y<=Math.min(P.rows-1,Math.ceil(d)+1);y++)for(let x=Math.max(0,Math.floor(a)-1);x<=Math.min(P.cols-1,Math.ceil(b)+1);x++)r.push(y*P.cols+x);return r}
+function maskCells(m,ox,oy){const ins=new Set();for(const i of cellsIn(ox,oy,ox+m.w,oy+m.h)){const[px,py]=pos(i%P.cols,(i/P.cols)|0),X=Math.floor((px-ox)*m.pxu),Y=Math.floor((py-oy)*m.pxu);if(X>=0&&Y>=0&&X<m.cw&&Y<m.ch&&m.a[(Y*m.cw+X)*4+3]>110)ins.add(i)}
+ const out=[];for(const i of ins){const nb=nbrs(i);const edge=nb.length<4||nb.some(k=>!ins.has(k));out.push([i,edge])}return out}
+function defCode(bg,pal){const L=lab(...Object.values(hex2(bg)))[0],light=L>55;if(pal==='dmc')return light?'310':'B5200';if(pal==='cr')return light?'JET':'CRY';const l=PALS[pal]||[];return l.length?l.slice().sort((a,b)=>light?a.L[0]-b.L[0]:b.L[0]-a.L[0])[0].code:'B5200'}
+function textPal(){return T.newProj?S.pal==='dmc'?'cr':S.pal:curPal()}
+function openText(newProj){if(!newProj&&!P)newProj=true;T.newProj=newProj;if(newProj){T.bg=S.bg&&S.bg!=='#2b292c'?S.bg:'#1a1a1a'}const pal=textPal();if(!T.code||!byCode(T.code,pal))T.code=defCode(newProj?T.bg:P.bg,pal);if(!T.code2||!byCode(T.code2,pal))T.code2=pal==='dmc'?'666':pal==='cr'?'LSI':T.code;textUI();open('shText')}
+function textUI(){const pal=textPal();
+ if(document.activeElement!==$('tText'))$('tText').value=T.text;
+ $('tFont').innerHTML=FONTS.map(f=>`<button class="chip${T.font===f[0]?' on':''}" data-f="${f[0]}" style="font-family:${f[1]};font-weight:${f[3]};font-style:${f[4]}">${f[2]}</button>`).join('');
+ if(document.activeElement!==$('tH'))$('tH').value=T.h;
+ document.querySelectorAll('#tHq .chip').forEach(b=>b.classList.toggle('on',+b.dataset.h===T.h));
+ document.querySelectorAll('#tStyle .chip').forEach(b=>b.classList.toggle('on',b.dataset.s===T.style));
+ const d1=byCode(T.code,pal),d2=byCode(T.code2,pal);$('tCol').innerHTML=`<span class="sw" style="background:${d1?rgb(d1):'#ccc'}"></span>${esc(cname(T.code,pal))}`;$('tCol2').innerHTML=`<span class="sw" style="background:${d2?rgb(d2):'#ccc'}"></span>${esc(cname(T.code2,pal))}`;
+ $('tCol2w').style.display=T.style==='both'?'':'none';
+ $('tNew').style.display=T.newProj?'':'none';
+ if(T.newProj){$('tSS').innerHTML=SS.filter(s=>s[1]>=2&&s[1]<=6.4).map(s=>`<button class="chip${Math.abs(s[1]-T.mm)<.01?' on':''}" data-v="${s[1]}">${sizeTxt(s[1])}</button>`).join('');
+  document.querySelectorAll('#tLay .chip').forEach(b=>b.classList.toggle('on',b.dataset.l===T.layout));$('tBg').innerHTML=bgChips(T.bg)}
+ $('tGo').textContent=T.newProj?'Создать надпись':'Поставить на схему';
+ textPreview()}
+function textPreview(){const c=$('tPrev'),d=window.devicePixelRatio||1;c.width=c.clientWidth*d;c.height=c.clientHeight*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);const W=c.clientWidth,H=c.clientHeight;
+ const pitch=T.newProj?T.mm+.2:P.pitch,bg=T.newProj?T.bg:P.bg,pal=textPal();x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const m=textMask(pitch);if(!m){$('tInfo').textContent='Введите текст';return}
+ const s=Math.min(W/(m.w+2),H/(m.h+2)),ox=(W-m.w*s)/2,oy=(H-m.h*s)/2,d1=byCode(T.code,pal)||{r:255,g:255,b:255},d2=byCode(T.code2,pal)||d1;
+ // предпросмотр: временная сетка сотами
+ const fake={layout:T.newProj?T.layout:P.layout,cols:Math.ceil(m.w)+2,rows:Math.ceil(m.h/(T.newProj?(T.layout==='hexh'?HX:1):(P.layout==='hexh'?HX:1)))+2};let n=0;const ins=new Set(),pts=[];
+ for(let y=0;y<fake.rows;y++)for(let X=0;X<fake.cols;X++){const[px,py]=pos(X,y,fake),mx=Math.floor((px-.5)*m.pxu),my=Math.floor((py-.5)*m.pxu);if(mx>=0&&my>=0&&mx<m.cw&&my<m.ch&&m.a[(my*m.cw+mx)*4+3]>110){ins.add(y*fake.cols+X);pts.push([X,y,px-.5,py-.5])}}
+ const sl={kind:'rd',mm:1};
+ for(const[X,y,px,py]of pts){const nb=[[X-1,y],[X+1,y],[X,y-1],[X,y+1]].filter(([a,b])=>!ins.has(b*fake.cols+a)).length>0;if(T.style==='outline'&&!nb)continue;const c=T.style==='both'&&nb?d2:d1;n++;drawStone(x,sl,c,ox+px*s,oy+py*s,s*.45,s*.45>=3?'crystal':'round',0)}
+ const wcm=m.w*pitch/10,hcm=m.h*pitch/10;
+ $('tInfo').innerHTML=`≈ ${fmt(n)} страз · ${num(wcm)}×${num(hcm)} см${m.hu<6?' · <span class="warn">мелко: буквы по '+Math.max(1,Math.round(m.hu))+' страза в высоту — увеличьте буквы или возьмите стразы мельче</span>':''}`}
+$('tText').oninput=e=>{T.text=e.target.value;textPreview()};
+$('tFont').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;T.font=b.dataset.f;textUI()};
+$('tH').oninput=e=>{const v=+String(e.target.value).replace(',','.');if(v>=.5&&v<=100){T.h=v;textUI()}};
+$('tHq').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;T.h=+b.dataset.h;textUI()};
+$('tStyle').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;T.style=b.dataset.s;textUI()};
+$('tCol').onclick=()=>openPick('Цвет страз надписи',byCode(T.code,textPal()),c=>{T.code=c;textUI()},false,textPal());
+$('tCol2').onclick=()=>openPick('Цвет контура',byCode(T.code2,textPal()),c=>{T.code2=c;textUI()},false,textPal());
+$('tSS').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;T.mm=+b.dataset.v;textUI()};
+$('tLay').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;T.layout=b.dataset.l;textUI()};
+$('tBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;T.bg=b.dataset.bg;const pal=textPal();const L=lab(...Object.values(hex2(T.bg)))[0];const d=byCode(T.code,pal);if(d&&Math.abs(d.L[0]-L)<25)T.code=defCode(T.bg,pal);textUI()};
+function blankProject(wcm,hcm,slot,layout,bg,pal){const pitch=slot.mm+.2,[cols,rows]=dims(wcm,hcm,layout,pitch),n=cols*rows;
+ return norm({cols,rows,w:wcm,h:hcm,layout,pitch,gap:.2,slots:[slot],multi:false,sz:new Uint8Array(n),pal,bg,cells:new Uint16Array(n).fill(EMPTY),colors:[],src:null,price:P?P.price:0.05,spare:P?P.spare:10,bag:P?P.bag:1440,extra:P?P.extra:0})}
+function stamp(m,ox,oy){for(const[i,edge]of maskCells(m,ox,oy)){if(T.style==='outline'&&!edge)continue;const code=T.style==='both'&&edge?T.code2:T.code;P.cells[i]=colorIdx(code);if(bslot>=0)P.sz[i]=bslot}}
+$('tGo').onclick=()=>{if(!T.text.trim())return toast('Введите текст');
+ if(T.newProj){const pal=textPal(),pitch=T.mm+.2,m=textMask(pitch),wcm=(m.w+4)*pitch/10,hcm=(m.h+4)*pitch/10;
+  P=blankProject(Math.round(wcm*10)/10,Math.round(hcm*10)/10,{kind:'rd',mm:T.mm},T.layout,T.bg,pal);photo=null;$('phBox').innerHTML='<div class="ph0">нет фото</div>';srcImg=null;undo=[];redo=[];brushCode=null;
+  const[ew,eh]=ext(),mm=textMask(P.pitch);stamp(mm,(ew-mm.w)/2,(eh-mm.h)/2);close('shText');changed();fit();toast(`Надпись готова: ${fmt(totalStones())} страз`);return}
+ const m=textMask(P.pitch),W=stage.clientWidth,H=stage.clientHeight;pending={m,ox:(W/2-V.x)/V.s-m.w/2,oy:(H/2-V.y)/V.s-m.h/2};close('shText');setTool('place');$('placeBar').style.display='flex';req()};
+window.dragPending=(dx,dy)=>{if(pending){pending.ox+=dx;pending.oy+=dy}};
+window.drawPending=x=>{if(!pending)return;const{m,ox,oy}=pending,s=V.s,pal=curPal(),d1=byCode(T.code,pal),d2=byCode(T.code2,pal)||d1;
+ x.save();x.globalAlpha=.9;for(const[i,edge]of maskCells(m,ox,oy)){if(T.style==='outline'&&!edge)continue;const[px,py]=pos(i%P.cols,(i/P.cols)|0),sl=P.slots[bslot>=0?bslot:0];drawStone(x,sl,T.style==='both'&&edge?d2:d1,V.x+px*s,V.y+py*s,sl.mm/P.pitch*s/2,'round',0)}
+ x.setLineDash([6,4]);x.strokeStyle='#c2185b';x.lineWidth=2;x.strokeRect(V.x+ox*s,V.y+oy*s,m.w*s,m.h*s);x.restore()};
+function endPlace(){pending=null;$('placeBar').style.display='none';setTool('pan');req()}
+$('plOk').onclick=()=>{if(!pending)return;pushUndo();stamp(pending.m,pending.ox,pending.oy);endPlace();changed();toast('Надпись поставлена')};
+$('plNo').onclick=endPlace;
+$('bText').onclick=()=>openText(false);
+
+// ===== цвета, артикулы и цены поставщиков из таблицы =====
+const CWORDS=[[/прозр|crystal|clear|кристал/,[236,240,246]],[/ab\b|хамелеон|радуж/,[214,222,240]],[/черн|black|jet/,[20,20,24]],[/бел|white/,[248,248,246]],[/сер(еб)|silver/,[192,195,200]],[/золот|gold/,[212,175,55]],[/сер|gr[ae]y|гемат|hemat/,[130,132,138]],[/красн|red|siam/,[200,20,40]],[/бордо|burgund|вишн/,[110,20,40]],[/розов|pink|rose/,[240,130,170]],[/фукс|fuchs|малин/,[210,30,120]],[/фиолет|purple|violet|аметист|amethyst|сирен/,[130,60,150]],[/голуб|light blue|aqua|аквамар/,[140,200,232]],[/бирюз|turquo/,[40,180,170]],[/син|blue|sapph|сапф/,[30,70,170]],[/зелен|green|emerald|изумр/,[0,140,80]],[/олив|olive/,[130,140,60]],[/желт|yellow|citrin|лимон/,[250,210,40]],[/оранж|orange|sun/,[255,150,20]],[/корич|brown|topaz|топаз|шоколад/,[130,80,40]],[/беж|beige|peach|персик/,[244,214,190]]];
+function guessColor(t){t=String(t).toLowerCase();const c=CR.find(c=>t.includes(c.name.toLowerCase()));if(c)return[c.r,c.g,c.b];for(const[re,v]of CWORDS)if(re.test(t))return v;return null}
+function splitRow(l,sep){const r=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){r.push(cur);cur=''}else cur+=ch}r.push(cur);return r.map(s=>s.trim())}
+const pnum=s=>{const m=String(s).replace(/\s/g,'').replace(',','.').match(/-?\d+(\.\d+)?/);return m?+m[0]:NaN};
+function parseSize(s){s=String(s);const m=s.match(/ss\s*0*(\d+)/i);if(m){const e=SS.find(x=>x[0]==='SS'+m[1]);if(e)return e[1]}const v=pnum(s);return v>=.5&&v<=40?v:null}
+function parseTable(txt,pack){const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(!lines.length)return{items:[],warn:0};
+ const f=lines[0],sep=f.includes('\t')?'\t':(f.split(';').length>=f.split(',').length?';':',');const rows=lines.map(l=>splitRow(l,sep));
+ const H=rows[0].map(s=>s.toLowerCase()),hasH=H.some(h=>/артик|назв|цвет|color|name|цена|price|размер|size|sku|hex|код|ссыл|url/.test(h));
+ const fi=(re,no)=>H.findIndex(h=>re.test(h)&&!(no&&no.test(h)));
+ let ci=hasH?{art:fi(/артик|sku|код|code|^арт|^id$/),name:fi(/назв|name|title|товар|наимен/),hex:fi(/hex|rgb|#/),col:fi(/цвет|color|colour|оттен/,/hex|rgb|#/),size:fi(/размер|size|^ss|мм|mm|диам/),price:fi(/цена|price|стоим|руб|₽|\$|usd|сум/),qty:fi(/шт|кол|qty|pcs|упак|pack/,/цена|price|стоим|руб|сум/),url:fi(/ссыл|url|link/)}:{art:-1,name:-1,hex:-1,col:-1,size:-1,price:-1,qty:-1,url:-1};
+ const data=hasH?rows.slice(1):rows;
+ if(!hasH&&data.length){const nc=Math.max(...data.map(r=>r.length));for(let c=0;c<nc;c++){const col=data.map(r=>r[c]||'');const all=re=>col.filter(Boolean).every(v=>re.test(v));
+  if(ci.hex<0&&all(/^#?[0-9a-f]{6}$/i))ci.hex=c;else if(ci.url<0&&all(/^https?:/i))ci.url=c;else if(ci.size<0&&all(/^ss\s*\d+|^\d+([.,]\d+)?\s*мм$/i))ci.size=c;else if(ci.price<0&&all(/^\d+([.,]\d+)?\s*(₽|руб|\$)?$/))ci.price=c;else if(ci.name<0&&col.some(v=>/[a-zа-я]{3}/i.test(v)))ci.name=c;else if(ci.art<0)ci.art=c}}
+ let warn=0;const seen={};
+ const items=data.map(r=>{const g=k=>ci[k]>=0?(r[ci[k]]||'').trim():'';let hex=g('hex'),col=g('col');if(!/^#?[0-9a-f]{6}$/i.test(hex)){if(/^#?[0-9a-f]{6}$/i.test(col)){hex=col;col=''}else hex=''}
+  const name=g('name')||col||g('art');if(!name)return null;let v=hex?Object.values(hex2('#'+hex.replace('#',''))):guessColor(name+' '+col);if(!v){v=[180,180,180];warn++}else if(!hex)warn+=0;
+  const mm=parseSize(g('size')),pr=pnum(g('price')),q=pnum(g('qty'))||(+pack||0),price=isNaN(pr)?null:(q>0?pr/q:pr);
+  let code=g('art')||name;if(seen[code])code+=' '+(mm?sizeTxt(mm):seen[code]+1);seen[code]=(seen[code]||0)+1;
+  return{code,name,r:v[0],g:v[1],b:v[2],mm,price:price!=null?Math.round(price*10000)/10000:null,url:g('url'),guess:!hex}}).filter(Boolean);
+ return{items,warn}}
+const SAMPLE_T='Артикул\tНазвание\tЦвет (hex)\tРазмер\tЦена за упаковку\tШт в упаковке\tСсылка\nHF-001\tCrystal\t#EEF2F6\tSS10\t390\t1440\thttps://example.com/hf-001\nHF-002\tJet (чёрный)\t#141418\tSS10\t350\t1440\t\nHF-003\tLight Siam (красный)\t#CD162D\tSS10\t420\t1440\t\nHF-004\tGold\t#D4AF37\tSS6\t300\t1440\t';
+let impRes=null;
+function impPreview(){impRes=parseTable($('impTxt').value,$('impPack').value);const it=impRes.items;
+ $('impOut').innerHTML=it.length?`<p class="note">Найдено цветов: <b>${it.length}</b>${it.filter(i=>i.price!=null).length?', с ценой: '+it.filter(i=>i.price!=null).length:''}${it.filter(i=>i.guess).length?'. Цвет подобран по названию: '+it.filter(i=>i.guess).length+' — проверьте':''}</p>`+it.slice(0,8).map(i=>`<div class="row" style="cursor:default"><span class="sw" style="background:${rgb(i)}"></span><span><b>${esc(i.name)}</b><small>${esc(i.code)}${i.mm?' · '+esc(sizeTxt(i.mm)):''}${i.guess?' · цвет по названию':''}</small></span><span class="n">${i.price!=null?rub(i.price)+'/шт':'—'}</span></div>`).join('')+(it.length>8?`<p class="note">…и ещё ${it.length-8}</p>`:''):'<p class="note">Вставьте таблицу — здесь появится список цветов.</p>'}
+function openImp(){$('impName').value='';$('impTxt').value='';$('impPack').value='';impPreview();open('shImp')}
+$('impTxt').oninput=impPreview;$('impPack').oninput=impPreview;
+$('impSample').onclick=()=>{$('impTxt').value=SAMPLE_T;if(!$('impName').value)$('impName').value='Мой магазин';impPreview()};
+$('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('impTxt').value=String(r.result);if(!$('impName').value)$('impName').value=f.name.replace(/\.[^.]+$/,'');impPreview()};r.readAsText(f);e.target.value=''};
+$('impSave').onclick=()=>{if(!impRes||!impRes.items.length)return toast('Нет цветов для сохранения');const name=$('impName').value.trim()||'Поставщик';const id='u'+Date.now().toString(36);
+ UPALS.push({id,name,items:impRes.items.map(({guess,...i})=>i)});ls.set('strazo.pals',JSON.stringify(UPALS));regPals();S.pal=id;close('shImp');renderPals();newUI();toast(`Палитра «${name}» сохранена: ${impRes.items.length} цветов`)};
+let palArm=null;
+function renderPals(){$('palList').innerHTML='<h3 style="margin-top:12px">Поставщики и цены</h3>'+(UPALS.length?UPALS.map(p=>`<div class="row" style="cursor:default"><span class="sw" style="background:conic-gradient(${p.items.slice(0,6).map(rgb).join(',')||'#ccc'})"></span><span><b>${esc(p.name)}</b><small>${p.items.length} цветов${p.items.some(i=>i.price!=null)?' · с ценами':''}</small></span><button class="btn gh" data-pdel="${p.id}" style="min-height:36px">${palArm===p.id?'Точно?':'Удалить'}</button></div>`).join(''):'<p class="note">Загрузите таблицу магазина (Ozon, WB, Amazon, AliExpress, Lazada): артикул, название, цвет, размер, цена. Цвета появятся в выборе палитры, а цены — в расчёте.</p>')+'<button class="btn sec" id="bImp" style="width:100%;margin-top:8px">+ Загрузить цвета и цены из таблицы</button>';$('bImp').onclick=openImp}
+$('palList').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;const id=b.dataset.pdel;if(palArm!==id){palArm=id;renderPals();setTimeout(()=>{palArm=null;renderPals()},4000);return}UPALS=UPALS.filter(p=>p.id!==id);ls.set('strazo.pals',JSON.stringify(UPALS));regPals();if(S.pal===id)S.pal='dmc';palArm=null;renderPals();toast('Палитра удалена')});
+$('bImpAdv').onclick=openImp;
+renderPals();
 
 // ===== пример при первом запуске =====
 function sample(){const c=document.createElement('canvas');c.width=480;c.height=640;const x=c.getContext('2d');
@@ -720,7 +987,7 @@ function sample(){const c=document.createElement('canvas');c.width=480;c.height=
 // ===== старт =====
 setTool('pan');
 if(load()){loadSrc().then(()=>{recount();renderPanels();curUI();fit();newUI()})}
-else{newUI();const im=sample();im.onload=async()=>{setPhoto(im);S={...S,w:30,h:40,k:24};P=norm(await generate(im,S,()=>{}));P.photo=im.src;await loadSrc();cleanup();recount();renderPanels();curUI();fit();newUI();toast('Это пример. Нажмите значок фото, чтобы загрузить своё')}}
+else{newUI();const im=sample();im.onload=async()=>{setPhoto(im);S={...S,w:30,h:40,k:24};P=norm(await generate(im,S,()=>{}));P.photo=im.src;await loadSrc();cleanup();recount();renderPanels();curUI();fit();newUI();open('shStart')}}
 setMode(mode);
 
 }

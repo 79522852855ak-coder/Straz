@@ -113,8 +113,11 @@ class MainActivity : ComponentActivity() {
             ): Boolean {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = filePathCallback
+                // Фото — из галереи, таблица поставщика (CSV) — любой файл
+                val types = fileChooserParams.acceptTypes.filter { it.isNotBlank() }
+                val mime = if (types.isEmpty() || types.any { it.startsWith("image") }) "image/*" else "*/*"
                 return try {
-                    pickImage.launch("image/*")
+                    pickImage.launch(mime)
                     true
                 } catch (_: ActivityNotFoundException) {
                     fileCallback = null

@@ -23,7 +23,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
+      - name: Магазинный ключ (если задан в секретах)
+        env:
+          KS_B64: ${{ secrets.STRAZO_KEYSTORE_B64 }}
+        if: ${{ env.KS_B64 != '' }}
+        run: |
+          echo "$KS_B64" | base64 -d > app/release.jks
+          echo "STRAZO_KEYSTORE=release.jks" >> $GITHUB_ENV
+
       - name: Сборка
+        env:
+          STRAZO_KS_PASS: ${{ secrets.STRAZO_KS_PASS }}
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew

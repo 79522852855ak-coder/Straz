@@ -3,6 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Постоянный ключ подписи берётся из секретов GitHub (в репозитории его нет).
+// Без секретов сборка подписывается временным ключом, как раньше.
+val envStore = System.getenv("STRAZO_KEYSTORE")
+val envPass = System.getenv("STRAZO_KS_PASS")
+
 android {
     namespace = "ru.strazoshop.app"
     compileSdk = 35
@@ -11,17 +16,30 @@ android {
         applicationId = "ru.strazoshop.app"
         minSdk = 29          // Android 10+: сохранение в «Загрузки» без разрешений
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
+    }
+
+    signingConfigs {
+        if (!envStore.isNullOrBlank() && !envPass.isNullOrBlank()) {
+            create("strazo") {
+                storeFile = file(envStore)
+                storePassword = envPass
+                keyAlias = System.getenv("STRAZO_KEY_ALIAS") ?: "strazoshop"
+                keyPassword = envPass
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfigs.findByName("strazo")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Пока подписываем debug-ключом, чтобы APK ставился сразу.
-            // Для RuStore/Google Play заменить на свой ключ (см. README).
-            signingConfig = signingConfigs.getByName("debug")
+            // Один постоянный ключ — обновления ставятся поверх без удаления
+            signingConfig = signingConfigs.findByName("strazo") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {
